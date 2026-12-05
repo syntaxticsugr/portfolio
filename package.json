@@ -18,7 +18,7 @@
     "check:build": "node scripts/verify-build.mjs",
     "test": "npm run build && playwright test",
     "build:preview": "SITE_PREVIEW=true npm run build",
-    "generate:social-art": "node scripts/capture-social-art.mjs",
+    "generate:images": "node scripts/generate-images.mjs",
     "lint": "eslint . --max-warnings=0",
     "check:build:preview": "node scripts/verify-build.mjs --mode preview",
     "test:e2e": "playwright test",
