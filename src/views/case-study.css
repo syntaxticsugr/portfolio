@@ -44,6 +44,8 @@
   text-underline-offset: 4px;
 }
 .case-preview {
+  display: grid;
+  gap: var(--card-inset, 24px);
   margin: 0;
   background: var(--surface-raised, #202124);
   border: 1px solid var(--line, #333538);
@@ -56,17 +58,28 @@
   height: auto;
   border-radius: 6px;
 }
-.case-preview figcaption {
-  margin-top: 16px;
+.case-preview-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 24px;
   color: var(--muted, #b0b2b7);
   font-size: 0.75rem;
   font-family: var(--mono, monospace);
+  line-height: 1.5;
+}
+.case-preview-label {
+  min-width: 0;
 }
 .case-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   gap: 64px;
   padding-top: 64px;
+}
+.case-role {
+  min-width: 0;
 }
 .case-role h2 {
   font-family: var(--mono, monospace);
@@ -86,13 +99,63 @@
   color: var(--muted, #b0b2b7);
   font-size: 0.875rem;
 }
-.case-role a {
+.case-public-link {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: var(--control-height-utility, 44px);
+  max-width: 100%;
+  margin-left: auto;
+  color: var(--white, #f4f3ee);
+  font-family: var(--font, sans-serif);
   font-size: 0.875rem;
   text-underline-offset: 4px;
+}
+.case-public-link::after {
+  /* Keep a generous hit area without adding visible space to the caption row. */
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: 100%;
+  min-height: var(--control-height-utility, 44px);
+  transform: translateY(-50%);
+}
+.case-public-link > span {
+  flex-shrink: 0;
+}
+.case-public-link:hover {
+  color: var(--coral);
+}
+.case-timeline {
+  flex-direction: column;
+  margin: 28px 0 0;
+  color: var(--muted);
+}
+.case-timeline .experience-stage {
+  flex: none;
+  padding: 0 0 24px 26px;
+}
+.case-timeline .experience-stage:last-child {
+  padding-bottom: 0;
+}
+.case-timeline .experience-stage::before {
+  top: 7px;
+}
+.case-timeline .experience-stage:not(:last-child)::after {
+  top: 17px;
+  bottom: -7px;
+  left: 4px;
+  right: auto;
+  width: 1px;
+  height: auto;
+}
+@media screen {
+  .case-timeline {
+    --timeline-bg: var(--bg);
+    --timeline-line: var(--line);
+    --timeline-title: var(--white);
+  }
 }
 .case-prose {
   min-width: 0;

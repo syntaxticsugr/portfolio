@@ -6,6 +6,7 @@ import { assetUrl, safeUrl } from '../lib/urls';
 import { getProjectContext } from '../lib/project-context';
 import { Heading, Lines } from '../components/ui';
 import { CompanyLogo } from '../components/ui/CompanyLogo';
+import { ExperienceTimeline } from '../components/resume/ExperienceTimeline';
 import './case-study.css';
 
 export default function CaseStudyPage({ companyKey }: { companyKey: 'vediq' | 'heytheo' }) {
@@ -15,9 +16,6 @@ export default function CaseStudyPage({ companyKey }: { companyKey: 'vediq' | 'h
   if (!project) throw new Error(`Missing work project for build notes: ${companyKey}`);
   const company = site.companies[project.company];
   const { experience, role } = getProjectContext(project, site.resume.experience.items);
-  const roleMeta = [experience?.dates, experience?.employmentType, experience?.arrangement]
-    .filter(Boolean)
-    .join(' · ');
 
   return (
     <main id="main">
@@ -48,16 +46,30 @@ export default function CaseStudyPage({ companyKey }: { companyKey: 'vediq' | 'h
             height={project.preview.height}
             preload
           />
-          <figcaption>{project.preview.caption}</figcaption>
+          <figcaption className="case-preview-footer">
+            <span className="case-preview-label">{project.preview.caption}</span>
+            <a
+              className="case-public-link"
+              href={safeUrl(company.url)}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {shared.publicLinkLabel} <span aria-hidden="true">↗</span>
+            </a>
+          </figcaption>
         </figure>
         <div className="case-body">
           <aside className="case-role">
             <h2>{shared.roleLabel}</h2>
             <p>{role}</p>
-            <p className="case-meta">{roleMeta}</p>
-            <a href={safeUrl(company.url)} target="_blank" rel="noopener noreferrer">
-              {shared.publicLinkLabel} <span aria-hidden="true">↗</span>
-            </a>
+            {experience?.arrangement && <p className="case-meta">{experience.arrangement}</p>}
+            {experience && (
+              <ExperienceTimeline
+                stages={experience.timeline}
+                label={site.resume.experience.timelineLabel}
+                className="case-timeline"
+              />
+            )}
           </aside>
           <div className="case-prose">
             <section>
