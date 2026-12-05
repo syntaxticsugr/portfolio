@@ -20,6 +20,13 @@ const illustration = `data:image/png;base64,${artwork.toString('base64')}`;
 const coral = '#ff704b';
 const white = '#f4f3ee';
 const muted = '#b0b2b7';
+const fonts: NonNullable<ConstructorParameters<typeof ImageResponse>[1]>['fonts'] = [
+  { name: 'Manrope', data: regular, weight: 400, style: 'normal' },
+  // Register exact 650/750 source outlines under the supported weight keys.
+  { name: 'Manrope', data: semibold, weight: 600, style: 'normal' },
+  { name: 'Manrope', data: bold, weight: 700, style: 'normal' },
+  { name: 'Social Mono', data: mono, weight: 400, style: 'normal' },
+];
 
 function headingLines(heading: HeadingCopy) {
   const lines: { text: string; accent: boolean }[][] = [[]];
@@ -41,31 +48,33 @@ function LayerLabel({
   label,
   style,
   active = false,
+  scale = 1,
 }: {
   name: SymbolName;
   label: string;
   style: CSSProperties;
   active?: boolean;
+  scale?: number;
 }) {
   return (
     <div
       style={{
         display: 'flex',
         alignItems: 'center',
-        gap: 8,
+        gap: 8 * scale,
         position: 'absolute',
         background: '#17181b',
-        border: `1px solid ${active ? coral : '#39383f'}`,
-        borderRadius: 6,
-        padding: '7px 11px',
+        border: `${scale}px solid ${active ? coral : '#39383f'}`,
+        borderRadius: 6 * scale,
+        padding: `${7 * scale}px ${11 * scale}px`,
         color: active ? white : '#cbc5d8',
-        fontSize: 15,
+        fontSize: 15 * scale,
         ...style,
       }}
     >
       <Symbol
         name={name}
-        size={18}
+        size={18 * scale}
         color={active ? coral : name === 'infrastructure' ? '#b9b9c4' : '#c4b2ed'}
       />
       <span>{label}</span>
@@ -74,7 +83,9 @@ function LayerLabel({
 }
 
 /** Browser-free PNG generation. All visible text comes from the same site copy. */
-export function createSocialCard(content: SiteContent) {
+export function createSocialCard(content: SiteContent, format: 'social' | 'linkedin' = 'social') {
+  if (format === 'linkedin') return createLinkedInBanner(content);
+
   const { identity, brand } = content.shared;
   const { hero } = content.home;
   const heading: HeadingCopy = hero.heading;
@@ -214,13 +225,148 @@ export function createSocialCard(content: SiteContent) {
     {
       width: size.width,
       height: size.height,
-      fonts: [
-        { name: 'Manrope', data: regular, weight: 400, style: 'normal' },
-        // Register exact 650/750 source outlines under the supported weight keys.
-        { name: 'Manrope', data: semibold, weight: 600, style: 'normal' },
-        { name: 'Manrope', data: bold, weight: 700, style: 'normal' },
-        { name: 'Social Mono', data: mono, weight: 400, style: 'normal' },
-      ],
+      fonts,
     },
+  );
+}
+
+/** A separate composition leaves the lower-left clear for LinkedIn's profile photo. */
+function createLinkedInBanner(content: SiteContent) {
+  const { identity } = content.shared;
+  const { hero, contact } = content.home;
+  const { layers } = content.home.hero.illustration;
+  const scale = 2;
+  const headerInset = 56 * scale;
+  const textLeft = 436 * scale;
+
+  return new ImageResponse(
+    <div
+      style={{
+        display: 'flex',
+        // Scale layout dimensions so embedded SVGs also rasterize at native resolution.
+        width: 1584 * scale,
+        height: 396 * scale,
+        position: 'relative',
+        background: '#101112',
+        color: white,
+        fontFamily: 'Manrope',
+      }}
+    >
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 14 * scale,
+          position: 'absolute',
+          left: headerInset,
+          top: headerInset,
+          fontFamily: 'Social Mono',
+          fontSize: 17 * scale,
+          letterSpacing: scale,
+          color: muted,
+        }}
+      >
+        <svg width={32 * scale} height={32 * scale} viewBox="0 0 32 32" fill="none">
+          <path
+            d="M16 1v30M1 16h30M5.4 5.4l21.2 21.2M5.4 26.6 26.6 5.4"
+            stroke={coral}
+            strokeWidth="1.8"
+          />
+        </svg>
+        <span>{`${identity.name.toUpperCase()} / ${hero.role}`}</span>
+      </div>
+      <span
+        style={{
+          position: 'absolute',
+          left: textLeft + 4 * scale,
+          top: 94 * scale,
+          fontFamily: 'Social Mono',
+          fontSize: 12 * scale,
+          letterSpacing: 0.5 * scale,
+          color: coral,
+        }}
+      >
+        {contact.eyebrow}
+      </span>
+      <div
+        style={{
+          display: 'flex',
+          position: 'absolute',
+          left: textLeft,
+          top: 128 * scale,
+          width: 550 * scale,
+          flexDirection: 'column',
+          fontSize: 64 * scale,
+          fontWeight: 600,
+          lineHeight: 1.12,
+          letterSpacing: -3.1 * scale,
+        }}
+      >
+        {headingLines(contact.heading).map((line, lineIndex) => (
+          <div key={lineIndex} style={{ display: 'flex', flexWrap: 'wrap' }}>
+            {line.map((run, runIndex) => (
+              <span
+                key={runIndex}
+                style={{
+                  color: run.accent ? coral : white,
+                  whiteSpace: 'pre-wrap',
+                  // Preserve word spacing where a flex fragment changes color.
+                  marginRight: run.text.endsWith(' ') ? 16 * scale : 0,
+                }}
+              >
+                {run.text.trimEnd()}
+              </span>
+            ))}
+          </div>
+        ))}
+      </div>
+      <span
+        style={{
+          position: 'absolute',
+          left: textLeft + 4 * scale,
+          top: 316 * scale,
+          fontFamily: 'Social Mono',
+          fontSize: 20 * scale,
+          letterSpacing: 0.5 * scale,
+          color: muted,
+        }}
+      >
+        {identity.website.label}
+      </span>
+      <div
+        style={{
+          display: 'flex',
+          position: 'absolute',
+          right: 40 * scale,
+          top: 17 * scale,
+          width: 520 * scale,
+          height: 362 * scale,
+        }}
+      >
+        {/* Use the same artwork, content labels and symbols as the social preview. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={illustration} width={520 * scale} height={362 * scale} alt="" />
+        <LayerLabel
+          name="interface"
+          label={layers.interface}
+          active
+          scale={scale}
+          style={{ right: 0, top: 103 * scale }}
+        />
+        <LayerLabel
+          name="intelligence"
+          label={layers.services}
+          scale={scale}
+          style={{ left: 0, top: 194 * scale }}
+        />
+        <LayerLabel
+          name="infrastructure"
+          label={layers.infrastructure}
+          scale={scale}
+          style={{ right: 15 * scale, bottom: 37 * scale }}
+        />
+      </div>
+    </div>,
+    { width: 1584 * scale, height: 396 * scale, fonts },
   );
 }
