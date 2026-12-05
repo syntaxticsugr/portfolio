@@ -1,0 +1,594 @@
+{
+  "shared": {
+    "identity": {
+      "name": "Aditya Raj",
+      "handle": "syntaxticsugr",
+      "email": "syntaxticsugr@gmail.com",
+      "location": "Chandigarh, India",
+      "timezone": "IST",
+      "website": {
+        "label": "syntaxticsugr.com",
+        "url": "https://syntaxticsugr.com"
+      }
+    },
+    "brand": {
+      "primary": "syntaxtic",
+      "secondary": "sugr",
+      "suffix": ".",
+      "homeLabel": "syntaxticsugr home"
+    },
+    "navigation": {
+      "items": [
+        {
+          "label": "Work",
+          "section": "work"
+        },
+        {
+          "label": "Approach",
+          "section": "approach"
+        },
+        {
+          "label": "Contact",
+          "section": "contact"
+        }
+      ],
+      "resumeLabel": "Résumé",
+      "menuLabel": "Menu",
+      "label": "Main navigation",
+      "skipLabel": "Skip to content",
+      "backToTopLabel": "Back to top"
+    },
+    "footer": {
+      "tagline": "Thoughtfully built. Personally owned.",
+      "note": "2026 · All bugs reserved."
+    },
+    "socials": [
+      {
+        "label": "LinkedIn",
+        "handle": "@syntaxticsugr",
+        "url": "https://www.linkedin.com/in/syntaxticsugr/"
+      },
+      {
+        "label": "GitHub",
+        "handle": "@syntaxticsugr",
+        "url": "https://github.com/syntaxticsugr"
+      },
+      {
+        "label": "Telegram",
+        "handle": "@syntaxticsugr",
+        "url": "https://t.me/syntaxticsugr"
+      },
+      {
+        "label": "WhatsApp",
+        "handle": "@syntaxticsugr",
+        "url": "https://wa.me/syntaxticsugr"
+      }
+    ],
+    "copyEmail": {
+      "label": "Copy",
+      "copiedLabel": "Copied",
+      "ariaLabel": "Copy email address",
+      "copiedAriaLabel": "Email address copied",
+      "successMessage": "Email copied. Ready when you are.",
+      "failureMessage": "Copy unavailable. You can select the email address above."
+    }
+  },
+  "companies": {
+    "vediq": {
+      "name": "Vediq",
+      "url": "https://vediq.net/",
+      "logo": "assets/vediq-logo.svg",
+      "width": 113,
+      "height": 38
+    },
+    "heytheo": {
+      "name": "HeyTheo",
+      "url": "https://heytheo.io/",
+      "logo": "assets/heytheo-logo.svg",
+      "width": 159,
+      "height": 25
+    },
+    "muzee": {
+      "name": "MUZEE.AI",
+      "url": "",
+      "logo": "",
+      "width": 0,
+      "height": 0
+    }
+  },
+  "home": {
+    "pageTitle": "syntaxticsugr - AdityaRaj",
+    "description": "Aditya Raj — product engineering with founders. Explore Vediq, HeyTheo, how I work and ways to get in touch.",
+    "hero": {
+      "role": "PRODUCT ENGINEER",
+      "remoteLabel": "Working remotely",
+      "heading": {
+        "text": "Your idea.\nMy engineering.",
+        "accent": "A real product.",
+        "accentOnNewLine": true
+      },
+      "description": "I build software with founders. From the first product decision to the interface, the AI, and the systems that keep it running.",
+      "primaryAction": {
+        "label": "Explore my work",
+        "section": "work"
+      },
+      "secondaryAction": {
+        "label": "Have something in mind?",
+        "section": "contact"
+      },
+      "brandsLabel": "Building with",
+      "companies": ["vediq", "heytheo"],
+      "illustration": {
+        "heading": "THE PRODUCT, CONNECTED",
+        "caption": "Explore the layers",
+        "layers": {
+          "interface": "Experience",
+          "services": "Intelligence",
+          "infrastructure": "Infrastructure"
+        },
+        "controlsLabel": "Explore the layers of a product",
+        "motionLabels": {
+          "pause": "Pause illustration animation",
+          "resume": "Resume illustration animation",
+          "reducedMotion": "Animation paused by reduced-motion preference"
+        },
+        "stages": {
+          "experience": {
+            "label": "Experience",
+            "title": "The part people use.",
+            "description": "Clear interfaces and workflows across mobile and web."
+          },
+          "intelligence": {
+            "label": "Intelligence",
+            "title": "Useful AI, connected to the product.",
+            "description": "Models, tools and data working together to get things done."
+          },
+          "infrastructure": {
+            "label": "Infrastructure",
+            "title": "The systems underneath.",
+            "description": "Backend services, data and cloud infrastructure that keep it running."
+          }
+        }
+      }
+    },
+    "work": {
+      "heading": {
+        "text": "Less hypothetical.",
+        "accent": "More shipped.",
+        "accentOnNewLine": true
+      },
+      "intro": "A closer look at what I’m building.",
+      "projects": [
+        {
+          "id": "vediq",
+          "company": "vediq",
+          "appearance": "vediq",
+          "category": "HEALTHCARE × APPLIED AI",
+          "symbol": "✚",
+          "preview": {
+            "image": "assets/vediq-public.png",
+            "alt": "Public Vediq website showing its clinical AI and value-based care product",
+            "width": 1360,
+            "height": 920,
+            "linkLabel": "Visit the Vediq website",
+            "caption": "Public website preview"
+          },
+          "sticker": "Built around\nthe clinician.",
+          "summary": "Making complex clinical workflows work together. I build across the clinician experience, AI pipelines, health-record integrations and cloud infrastructure.",
+          "details": [
+            {
+              "heading": "The clinician workflow",
+              "items": [
+                "Built an ambient listening workflow that turns encounters into draft clinical summaries and treatment plans for clinician review.",
+                "Integrated patient-chart access and clinician-reviewed encounter updates into health-record workflows."
+              ]
+            },
+            {
+              "heading": "AI that fits the product",
+              "items": [
+                "Designed clinical coding suggestions backed by reference data, validation rules and an evaluation framework.",
+                "Built population-health tools for diagnosis recapture, care-gap tracking and patient outreach."
+              ]
+            },
+            {
+              "heading": "From implementation to release",
+              "items": ["Run cloud infrastructure, deployments and releases across the platform."]
+            }
+          ],
+          "scopeNote": "The preview shows the public website.",
+          "caseStudy": "vediq",
+          "caseStudyLabel": "Project overview"
+        },
+        {
+          "id": "theo",
+          "company": "heytheo",
+          "appearance": "theo",
+          "category": "INVESTMENT RESEARCH × APPLIED AI",
+          "symbol": "≋",
+          "preview": {
+            "image": "assets/heytheo-public.png",
+            "alt": "Public HeyTheo website showing its stock research, alerts and backtesting product",
+            "width": 1360,
+            "height": 920,
+            "linkLabel": "Visit the HeyTheo website",
+            "caption": "Public website preview"
+          },
+          "sticker": "From an\nempty repo.",
+          "summary": "The app. The AI. The whole system. I started as the sole engineer and built across mobile, web, backend services, data pipelines and releases.",
+          "details": [
+            {
+              "heading": "A product across platforms",
+              "items": [
+                "Architected a multi-service Python backend and Flutter application for mobile and web.",
+                "Manage releases across the App Store, Google Play and web."
+              ]
+            },
+            {
+              "heading": "Useful intelligence",
+              "items": [
+                "Designed an AI agent tool layer that connects models to product actions and backend services.",
+                "Built financial data pipelines, an alerting engine and strategy backtesting."
+              ]
+            },
+            {
+              "heading": "Keeping it moving",
+              "items": [
+                "Own containerization, cloud deployments and environment management.",
+                "Established engineering standards, documentation practices and review conventions."
+              ]
+            }
+          ],
+          "scopeNote": "The preview shows the public website.",
+          "caseStudy": "heytheo",
+          "caseStudyLabel": "Project overview"
+        }
+      ]
+    },
+    "approach": {
+      "heading": {
+        "text": "Close to the problem.",
+        "accent": "All the way through.",
+        "accentOnNewLine": true
+      },
+      "intro": "You bring the understanding of your customer. I bring the engineering, the questions, and the persistence to make the pieces work.",
+      "steps": [
+        {
+          "symbol": "?",
+          "title": "Ask before assuming.",
+          "description": "Get clear on who it’s for, what matters first, and what can wait."
+        },
+        {
+          "symbol": "{}",
+          "title": "Make the tradeoffs clear.",
+          "description": "Explain the options, choose a practical approach, and keep future changes in mind."
+        },
+        {
+          "symbol": "✳",
+          "title": "Own what ships.",
+          "description": "I use AI throughout development. The judgment, review and responsibility for the product stay with me."
+        }
+      ],
+      "processBoard": {
+        "heading": "THE MAKING OF A PRODUCT",
+        "ideaNote": "what\nif…",
+        "codeNote": "<build />",
+        "launchStamp": "IT’S\nALIVE!",
+        "controlsLabel": "Explore the making of a product",
+        "stages": {
+          "idea": {
+            "label": "Idea",
+            "title": "Find the useful first version.",
+            "description": "Understand the customer. Test the assumptions. Give the idea a clear purpose."
+          },
+          "design": {
+            "label": "Design",
+            "title": "Give the idea a shape.",
+            "description": "Work through the experience, the workflows and the decisions behind the screen."
+          },
+          "build": {
+            "label": "Build",
+            "title": "Make the pieces work.",
+            "description": "Interface, backend, AI and infrastructure. One connected product."
+          },
+          "launch": {
+            "label": "Launch",
+            "title": "Put it into people’s hands.",
+            "description": "Ship, learn from real use, and work through what the product needs next."
+          }
+        }
+      }
+    },
+    "contact": {
+      "eyebrow": "HAVE SOMETHING YOU’RE BUILDING?",
+      "heading": {
+        "text": "Let’s give that\nidea a ",
+        "accent": "first commit.",
+        "accentOnNewLine": false
+      },
+      "intro": "Tell me what it does, who it’s for,\nand where you’re stuck."
+    }
+  },
+  "resume": {
+    "pageTitle": "{name} — Résumé",
+    "description": "{name} — product engineer. Background, experience, education, skills and a printable résumé.",
+    "heading": {
+      "eyebrow": "THE PERSON BEHIND THE PRODUCTS",
+      "text": "Hi, I’m ",
+      "accent": "Aditya",
+      "suffix": ".",
+      "accentOnNewLine": false
+    },
+    "printButtonLabel": "Print version",
+    "profile": {
+      "paragraphs": [
+        "I’ve been the whole engineering team: the person who designs it, writes it, deploys it, and ships it.",
+        "I graduated in Computer Science in 2025. I work directly with early-stage teams across apps, backend systems and applied AI."
+      ],
+      "quote": {
+        "text": "I don’t like things breaking.",
+        "emphasis": "But knowing why they do is fun."
+      },
+      "toolkit": {
+        "title": "My toolkit",
+        "items": [
+          "Python",
+          "Flutter",
+          "React",
+          "FastAPI",
+          "AI agents",
+          "MCP",
+          "RAG",
+          "Docker",
+          "AWS",
+          "GCP"
+        ]
+      },
+      "note": {
+        "text": "A product is more than its first release.",
+        "emphasis": "I care about what happens after it reaches people."
+      }
+    },
+    "experience": {
+      "title": "Experience",
+      "items": [
+        {
+          "id": "vediq",
+          "company": "vediq",
+          "title": "Founding Engineer",
+          "employmentType": "Part-time",
+          "location": "United States",
+          "arrangement": "Remote",
+          "dates": "Aug 2026–present",
+          "summary": "Engineering across a clinical AI and population-health platform: clinician tools, AI workflows, health-record integrations and cloud infrastructure.",
+          "highlights": [
+            "Ambient encounter workflows and clinician-reviewed updates.",
+            "Clinical coding suggestions with reference data, validation and evaluation.",
+            "Population-health dashboards, care-gap workflows and releases."
+          ],
+          "note": "",
+          "printSummary": "Engineering ownership across a clinical AI and population-health platform.",
+          "printHighlights": [
+            "Built ambient encounter workflows for draft clinical summaries and treatment plans, with clinician review.",
+            "Designed coding suggestions for diagnoses and procedures, supported by reference data, validation rules and an evaluation framework.",
+            "Integrated patient-chart access and clinician-reviewed encounter updates into health-record workflows.",
+            "Built population-health tools for diagnosis recapture, care gaps, and patient outreach; manage cloud infrastructure, deployments, and releases."
+          ],
+          "printNote": ""
+        },
+        {
+          "id": "heytheo",
+          "company": "heytheo",
+          "title": "Founding Engineer",
+          "employmentType": "Part-time",
+          "location": "United States",
+          "arrangement": "Remote",
+          "dates": "Mar 2025–present",
+          "summary": "Started as the sole engineer, building from an empty repository across the app, backend, infrastructure and releases.",
+          "highlights": [
+            "Flutter mobile/web app and multi-service Python backend.",
+            "AI agent tools, financial data pipelines, alerts and strategy backtesting.",
+            "Cloud deployments and releases across the App Store, Google Play and web."
+          ],
+          "note": "Internship: Mar–May 2025 · Full-time: Jun 2025–Jul 2026 · Part-time: Aug 2026–present.",
+          "printSummary": "Started as the sole engineer and built the product from an empty repository.",
+          "printHighlights": [
+            "Architected a multi-service Python backend and Flutter application for mobile and web.",
+            "Designed an AI agent tool layer that connects models to product actions and backend services.",
+            "Built financial data pipelines, alerting, and strategy backtesting.",
+            "Manage cloud infrastructure, containers, environments, and App Store, Google Play, and web releases; established documentation and code-review practices."
+          ],
+          "printNote": "Internship: Mar–May 2025 · Full-time: Jun 2025–Jul 2026 · Part-time: Aug 2026–present"
+        },
+        {
+          "id": "muzee",
+          "company": "muzee",
+          "title": "Founding Engineer",
+          "employmentType": "",
+          "location": "United States",
+          "arrangement": "Remote",
+          "dates": "Nov 2024–Apr 2025",
+          "summary": "Joined an AI video-editing product on the machine-learning side and expanded into full-stack development.",
+          "highlights": [
+            "AI-generated foley and background music for silent video.",
+            "Model serving with Vertex AI, Docker and TorchServe.",
+            "React/Tailwind interfaces, FastAPI services and cloud deployment."
+          ],
+          "note": "Earlier roles: AI Intern, Nov 2024–Jan 2025; Full Stack Intern, Feb–Mar 2025.",
+          "printSummary": "Joined an AI video-editing platform on the ML side and expanded into full-stack ownership.",
+          "printHighlights": [
+            "Developed an AI solution for adding foley and background music to silent videos.",
+            "Served ML models on GCP Vertex AI and built a Docker/TorchServe deployment pipeline.",
+            "Built React and Tailwind interfaces, FastAPI services, and deployment workflows across AWS Amplify and Beam."
+          ],
+          "printNote": "Earlier roles: AI Intern, Nov 2024–Jan 2025; Full Stack Intern, Feb–Mar 2025."
+        }
+      ]
+    },
+    "education": {
+      "title": "Education",
+      "items": [
+        {
+          "dates": "2022–2025",
+          "institution": "Chandigarh University",
+          "course": "Bachelor of Engineering",
+          "specialisation": "Computer Science & Engineering",
+          "result": "8.15 CGPA"
+        },
+        {
+          "dates": "2019–2022",
+          "institution": "Chandigarh Polytechnic College",
+          "course": "Diploma",
+          "specialisation": "Computer Science & Engineering",
+          "result": "8.77 CGPA"
+        },
+        {
+          "dates": "2019",
+          "institution": "Shishu Niketan",
+          "course": "Secondary Schooling",
+          "specialisation": "",
+          "result": "7.58 CGPA"
+        }
+      ]
+    }
+  },
+  "print": {
+    "pageTitle": "{name} · Résumé — print version",
+    "description": "{name} — product engineer. Experience, education, skills, and contact information.",
+    "actionsLabel": "Résumé actions",
+    "backLabel": "Back to résumé",
+    "printLabel": "Print / save PDF",
+    "role": "Product engineer · Founding engineer",
+    "summary": "I work directly with early-stage founders to design, build, and ship software. My work connects product interfaces, backend services, applied AI, and infrastructure—from the first implementation through deployment and ongoing development.",
+    "detailsHeading": "Education, skills & independent work",
+    "skills": {
+      "title": "Technical skills",
+      "items": [
+        {
+          "label": "Product development",
+          "items": [
+            "Flutter",
+            "React",
+            "TypeScript",
+            "JavaScript",
+            "Dart",
+            "FastAPI",
+            "Python",
+            "Kotlin",
+            "Jetpack Compose"
+          ]
+        },
+        {
+          "label": "Applied AI",
+          "items": [
+            "AI agents",
+            "MCP",
+            "RAG",
+            "tool calling",
+            "OpenAI API",
+            "LangChain",
+            "LlamaIndex",
+            "CrewAI"
+          ]
+        },
+        {
+          "label": "Machine learning",
+          "items": ["PyTorch", "TensorFlow", "Keras", "TorchServe", "OpenCV", "YOLO"]
+        },
+        {
+          "label": "Infrastructure & data",
+          "items": ["AWS", "Google Cloud", "Docker", "SQL", "Firebase", "MongoDB", "Git", "GitHub"]
+        }
+      ]
+    },
+    "independentWork": {
+      "title": "Independent work",
+      "items": [
+        {
+          "title": "ViPER4Android Presets & Converter",
+          "url": "https://github.com/syntaxticsugr/ViPER4Android-Presets",
+          "description": "Open-source Android audio presets, device corrections, and impulse responses, with tools for converting preset formats and packaging the collection.",
+          "meta": "Python · Android · Open source"
+        }
+      ]
+    },
+    "contactTitle": "Find me online",
+    "contactTemplate": "{email} · {website}",
+    "footerTemplate": "Portfolio and product work: {website}"
+  },
+  "caseStudies": {
+    "shared": {
+      "authorLabel": "Project overview by",
+      "backLabel": "Back to work",
+      "roleLabel": "My role",
+      "contributionsHeading": "What I built",
+      "publicLinkLabel": "Public product website",
+      "contactLabel": "Have something you’re building?"
+    },
+    "vediq": {
+      "project": "vediq",
+      "pageTitle": "Vediq project overview — Aditya Raj | syntaxticsugr",
+      "description": "Aditya Raj’s engineering work on Vediq: clinician workflows, clinical AI, health-record integrations and cloud infrastructure.",
+      "heading": {
+        "text": "Clinical workflows.\n",
+        "accent": "Connected.",
+        "accentOnNewLine": false
+      },
+      "contextHeading": "The product and the work",
+      "context": "Vediq is a clinical AI and population-health platform. My work spans the clinician experience, AI pipelines, health-record integrations and the infrastructure behind them.",
+      "responsibility": "As a founding engineer, I work across the product and its releases. Clinical outputs are drafts or suggestions for clinician review; validation and evaluation are part of the engineering work.",
+      "evidenceNote": "This overview describes my engineering responsibilities. The image and linked website show the public website, not private clinical data or internal systems."
+    },
+    "heytheo": {
+      "project": "theo",
+      "pageTitle": "HeyTheo project overview — Aditya Raj | syntaxticsugr",
+      "description": "Aditya Raj’s engineering work on HeyTheo: a mobile and web product, AI agents, financial data pipelines, alerts, backtesting and cloud releases.",
+      "heading": {
+        "text": "From an empty repo.\n",
+        "accent": "Into people’s hands.",
+        "accentOnNewLine": false
+      },
+      "contextHeading": "The product and the work",
+      "context": "HeyTheo brings stock research, alerts and backtesting into a product for mobile and web. I started as the sole engineer and built the application and the services it runs on.",
+      "responsibility": "As a founding engineer, I own engineering across the cross-platform app, backend services, AI agent layer, data pipelines, cloud infrastructure and releases.",
+      "evidenceNote": "This overview describes my engineering responsibilities. The image and linked website show the public website, not private code or internal systems."
+    }
+  },
+  "seo": {
+    "origin": "https://syntaxticsugr.com",
+    "siteName": "syntaxticsugr",
+    "language": "en-IN",
+    "socialImage": {
+      "path": "assets/social-card.png",
+      "alt": "Aditya Raj, product engineer, with a layered illustration of interfaces, AI and infrastructure.",
+      "width": 1200,
+      "height": 630
+    },
+    "person": {
+      "jobTitle": "Product Engineer"
+    },
+    "pages": {
+      "home": {
+        "path": "/"
+      },
+      "resume": {
+        "path": "/resume"
+      },
+      "print": {
+        "path": "/resume-print"
+      },
+      "vediq": {
+        "path": "/work/vediq"
+      },
+      "heytheo": {
+        "path": "/work/heytheo"
+      }
+    }
+  },
+  "notFound": {
+    "pageTitle": "Page not found — syntaxticsugr",
+    "heading": "This page took a wrong turn.",
+    "description": "The page may have moved, or the address may have a typo. My work and résumé are still here.",
+    "homeLabel": "Back to home",
+    "resumeLabel": "Résumé"
+  }
+}
