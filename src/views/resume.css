@@ -1,0 +1,43 @@
+/* Match the homepage on screen; retain the light styles for printing. */
+@media screen {
+  .resume-page .resume-section {
+    background: var(--bg);
+    color: var(--white);
+    color-scheme: dark;
+    --disclosure-color: var(--white);
+  }
+
+  .resume-page .resume-section .eyebrow,
+  .resume-page .resume-label,
+  .resume-page .experience-item summary div > span,
+  .resume-page .experience-date,
+  .resume-page .experience-body,
+  .resume-page .experience-body .employment-note,
+  .resume-page .profile-note p,
+  .resume-page .education-date,
+  .resume-page .education-institution {
+    color: var(--muted);
+  }
+
+  .resume-page .profile-note strong,
+  .resume-page .education-result {
+    color: var(--white);
+  }
+
+  .resume-page .experience-item,
+  .resume-page .experience-item:last-of-type,
+  .resume-page .refined-education > .resume-label,
+  .resume-page .education-grid article {
+    border-color: var(--line);
+  }
+
+  .resume-page .resume-heading .button-dark {
+    background: var(--coral);
+    color: var(--accent-ink);
+  }
+
+  .resume-page .resume-heading .button-dark:hover {
+    background: var(--accent-hover);
+    color: var(--accent-ink);
+  }
+}

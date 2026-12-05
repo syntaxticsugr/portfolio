@@ -4,25 +4,56 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite --host 127.0.0.1",
-    "build": "tsc -b && vite build",
-    "preview": "vite preview --host 127.0.0.1",
-    "test": "playwright test"
+    "dev": "next dev --hostname 127.0.0.1",
+    "build": "npm run check:encoding && npm run check:content && npm run lint && next build",
+    "build:production": "npm run build",
+    "preview": "node scripts/preview.mjs",
+    "typecheck": "next typegen && tsc --noEmit",
+    "check:content": "node scripts/check-content.mjs",
+    "check:build": "node scripts/verify-build.mjs",
+    "test": "npm run build && playwright test",
+    "build:preview": "SITE_PREVIEW=true npm run build",
+    "generate:social-art": "node scripts/capture-social-art.mjs",
+    "lint": "eslint . --max-warnings=0",
+    "check:build:preview": "node scripts/verify-build.mjs --mode preview",
+    "test:e2e": "playwright test",
+    "check": "npm run format:check && npm run check:encoding && npm run lint && npm run typecheck && npm run check:content && npm run test:unit",
+    "test:content": "npm run test:unit",
+    "check:encoding": "node scripts/check-encoding.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test:unit": "node --test tests/unit/*.test.mjs"
   },
   "dependencies": {
-    "@hugeicons/core-free-icons": "^4.3.3",
-    "@hugeicons/react": "^1.1.10",
-    "react": "^19.1.0",
-    "react-dom": "^19.1.0",
-    "three": "^0.180.0"
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1"
   },
   "devDependencies": {
-    "@playwright/test": "^1.55.0",
-    "@types/react": "^19.1.0",
-    "@types/react-dom": "^19.1.0",
-    "@types/three": "^0.180.0",
-    "@vitejs/plugin-react": "^5.0.0",
-    "typescript": "~5.9.2",
-    "vite": "^7.1.0"
+    "@playwright/test": "1.65.2",
+    "@types/node": "24.19.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "eslint": "10.16.0",
+    "eslint-config-next": "16.5.0",
+    "eslint-config-prettier": "10.1.9",
+    "prettier": "3.10.2",
+    "typescript": "npm:@typescript/typescript6@6.0.2",
+    "typescript-native": "npm:typescript@7.0.2"
+  },
+  "engines": {
+    "node": "24.x"
+  },
+  "overrides": {
+    "eslint-plugin-import": {
+      "eslint": "$eslint"
+    },
+    "eslint-plugin-jsx-a11y": {
+      "eslint": "$eslint"
+    },
+    "eslint-plugin-react": {
+      "eslint": "$eslint"
+    }
   }
 }

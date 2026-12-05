@@ -1,0 +1,28 @@
+.not-found {
+  min-height: calc(100dvh - var(--header-height));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 24px;
+  padding-block: 64px;
+}
+.not-found h1 {
+  max-width: 900px;
+  font-size: clamp(2.5rem, 7vw, 5rem);
+  font-weight: var(--heading-weight);
+  line-height: 1.1;
+  letter-spacing: -0.05em;
+}
+.not-found p {
+  max-width: 38rem;
+  color: var(--muted);
+  line-height: var(--line-body);
+}
+.not-found-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
+  margin-top: 8px;
+}
