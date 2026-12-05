@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
 import type { CSSProperties } from 'react';
 import type { HeadingCopy, SiteContent } from '../../content/types';
+import { Symbol, type SymbolName } from '../ui/Symbol';
 
 const directory = join(process.cwd(), 'src/assets/social');
 const [regular, semibold, bold, mono, artwork] = await Promise.all(
@@ -36,12 +37,12 @@ function headingLines(heading: HeadingCopy) {
 }
 
 function LayerLabel({
-  mark,
+  name,
   label,
   style,
   active = false,
 }: {
-  mark: string;
+  name: SymbolName;
   label: string;
   style: CSSProperties;
   active?: boolean;
@@ -62,7 +63,11 @@ function LayerLabel({
         ...style,
       }}
     >
-      <span style={{ color: active ? coral : '#c4b2ed', fontFamily: 'Social Mono' }}>{mark}</span>
+      <Symbol
+        name={name}
+        size={18}
+        color={active ? coral : name === 'infrastructure' ? '#b9b9c4' : '#c4b2ed'}
+      />
       <span>{label}</span>
     </div>
   );
@@ -169,18 +174,18 @@ export function createSocialCard(content: SiteContent) {
           {hero.illustration.heading}
         </span>
         <LayerLabel
-          mark="[ ]"
+          name="interface"
           label={hero.illustration.layers.interface}
           active
           style={{ right: 0, top: 111 }}
         />
         <LayerLabel
-          mark="{ }"
+          name="intelligence"
           label={hero.illustration.layers.services}
           style={{ left: 0, top: 209 }}
         />
         <LayerLabel
-          mark="_"
+          name="infrastructure"
           label={hero.illustration.layers.infrastructure}
           style={{ right: 16, bottom: 40 }}
         />

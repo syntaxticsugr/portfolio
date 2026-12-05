@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import type { KeyboardEvent, PointerEvent } from 'react';
 import type { ProductLayersCopy } from '../../content/types';
+import { Symbol } from '../ui/Symbol';
 import './ProductLayers.css';
 
 const layerKeys = ['experience', 'intelligence', 'infrastructure'] as const;
@@ -185,15 +186,7 @@ export function ProductLayers({ content }: { content: ProductLayersCopy }) {
                 </div>
                 <div className="studio-ui-body">
                   <div className="studio-ui-identity">
-                    <svg viewBox="0 0 50 50">
-                      <path
-                        d="M16 10H9v30h7m18-30h7v30h-7M29 7l-8 36"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="3"
-                        strokeLinecap="round"
-                      />
-                    </svg>
+                    <Symbol name="interface" size={43} />
                   </div>
                   <div className="studio-ui-lines">
                     <i />
@@ -211,15 +204,15 @@ export function ProductLayers({ content }: { content: ProductLayersCopy }) {
             </div>
           </div>
           <div className="studio-tag studio-tag-interface">
-            <span className="studio-tag-mark">[ ]</span>
+            <Symbol name="interface" className="studio-tag-mark" size={18} />
             <span>{content.layers.interface}</span>
           </div>
           <div className="studio-tag studio-tag-services">
-            <span className="studio-tag-mark">{'{ }'}</span>
+            <Symbol name="intelligence" className="studio-tag-mark" size={18} />
             <span>{content.layers.services}</span>
           </div>
           <div className="studio-tag studio-tag-infra">
-            <span className="studio-tag-mark">_</span>
+            <Symbol name="infrastructure" className="studio-tag-mark" size={18} />
             <span>{content.layers.infrastructure}</span>
           </div>
         </div>

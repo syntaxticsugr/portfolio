@@ -1,5 +1,6 @@
 import { site } from '../../content';
-import { Heading, Lines, Star } from '../ui';
+import { Heading, Lines } from '../ui';
+import { Symbol } from '../ui/Symbol';
 import { ProcessBoard } from './ProcessBoard';
 
 export function ApproachSection() {
@@ -26,13 +27,7 @@ export function ApproachSection() {
           <div className="approach-steps">
             {approach.steps.map((step) => (
               <article key={step.title}>
-                {step.symbol === '✳' ? (
-                  <Star className="process-symbol" />
-                ) : (
-                  <span className="process-symbol" aria-hidden="true">
-                    {step.symbol}
-                  </span>
-                )}
+                <Symbol name={step.symbol} className="process-symbol" size={32} />
                 <div>
                   <h3>{step.title}</h3>
                   <p>

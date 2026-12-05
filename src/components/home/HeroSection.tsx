@@ -50,8 +50,8 @@ export function HeroSection() {
           <div className="hero-actions">
             <a className="button button-coral" href={`#${hero.primaryAction.section}`}>
               {hero.primaryAction.label}{' '}
-              <span className="button-cross" aria-hidden="true">
-                +
+              <span className="button-direction" aria-hidden="true">
+                ↓
               </span>
             </a>
             <a className="plain-link" href={`#${hero.secondaryAction.section}`}>

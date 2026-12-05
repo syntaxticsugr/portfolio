@@ -197,7 +197,7 @@ html:not(.js) .back-to-top {
   background: #393d43;
   color: var(--white);
 }
-.button-cross {
+.button-direction {
   font-size: 1.55rem;
   line-height: 0.7;
   font-weight: 400;

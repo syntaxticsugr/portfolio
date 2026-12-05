@@ -7,6 +7,7 @@ import { assetUrl, safeUrl } from '../../lib/urls';
 import { getProjectContext } from '../../lib/project-context';
 import { Heading, Lines } from '../ui';
 import { CompanyLogo } from '../ui/CompanyLogo';
+import { Symbol } from '../ui/Symbol';
 import './WorkSection.css';
 
 type Project = (typeof site.home.work.projects)[number];
@@ -34,9 +35,7 @@ function ProjectCard({ project }: { project: Project }) {
               project.category
             )}
           </span>
-          <span className="work-glyph" aria-hidden="true">
-            {project.symbol}
-          </span>
+          <Symbol name={project.symbol} className="work-glyph" size={24} />
         </div>
         <a
           className="work-preview"
@@ -95,7 +94,7 @@ function ProjectCard({ project }: { project: Project }) {
             </p>
             {buildNote && (
               <Link className="work-notes-link" href={buildNote}>
-                {project.caseStudyLabel} <span aria-hidden="true">↗</span>
+                {project.caseStudyLabel} <span aria-hidden="true">→</span>
               </Link>
             )}
           </div>

@@ -2,6 +2,7 @@ import { stat } from 'node:fs/promises';
 import { resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { routes } from '../src/lib/routes.ts';
+import { isSymbolName, symbolPaths } from '../src/lib/symbols.ts';
 
 const PUBLIC = fileURLToPath(new URL('../public/', import.meta.url));
 const SECTIONS = ['work', 'approach', 'contact'];
@@ -38,6 +39,10 @@ export async function validateContent(content, { publicDirectory = PUBLIC } = {}
   };
   const strings = (path, minimum = 0) =>
     list(path, minimum).forEach((_, index) => text(`${path}.${index}`));
+  const symbol = (path) => {
+    if (!isSymbolName(get(path)))
+      issues.push(`${path} must name a shared symbol: ${Object.keys(symbolPaths).join(', ')}.`);
+  };
   const heading = (path) => {
     fields(path, ['text', 'accent'], ['accent']);
     if (typeof get(`${path}.accentOnNewLine`) !== 'boolean')
@@ -191,6 +196,7 @@ export async function validateContent(content, { publicDirectory = PUBLIC } = {}
   projects.forEach((item, index) => {
     const path = `home.work.projects.${index}`;
     fields(path, ['appearance', 'category', 'symbol', 'sticker', 'summary', 'scopeNote']);
+    symbol(`${path}.symbol`);
     if (item?.role !== undefined) text(`${path}.role`);
     const experience = content?.resume?.experience?.items;
     if (
@@ -222,9 +228,11 @@ export async function validateContent(content, { publicDirectory = PUBLIC } = {}
     }
   });
   text('home.approach.intro');
-  list('home.approach.steps', 1).forEach((_, index) =>
-    fields(`home.approach.steps.${index}`, ['symbol', 'title', 'description']),
-  );
+  list('home.approach.steps', 1).forEach((_, index) => {
+    const path = `home.approach.steps.${index}`;
+    fields(path, ['symbol', 'title', 'description']);
+    symbol(`${path}.symbol`);
+  });
   fields('home.contact', ['eyebrow', 'intro']);
 
   text('resume.printButtonLabel');

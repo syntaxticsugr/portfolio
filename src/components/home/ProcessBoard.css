@@ -28,7 +28,7 @@
   letter-spacing: 0.02em;
   color: #c9cace;
 }
-.pb-heading-icon {
+.pb-heading-mark {
   color: var(--pb-coral);
   font-size: 23px;
   line-height: 1.3;
@@ -312,6 +312,12 @@
   transform: translate(12px, 8px) rotate(12deg);
 }
 .process-board[data-stage='idea'] .pb-scene-star {
+  transform: rotate(-120deg);
+}
+.process-board[data-stage='design'] .pb-scene-star {
+  transform: rotate(-75deg);
+}
+.process-board[data-stage='build'] .pb-scene-star {
   transform: rotate(-30deg);
 }
 .process-board[data-stage='design'] .pb-mini-app {
@@ -393,7 +399,7 @@
     font-size: 12px;
     letter-spacing: 0;
   }
-  .pb-heading-icon {
+  .pb-heading-mark {
     font-size: 21px;
   }
   .pb-scene {

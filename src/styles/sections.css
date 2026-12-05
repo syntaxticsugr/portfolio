@@ -75,11 +75,9 @@
 }
 .process-symbol {
   flex: 0 0 auto;
-  width: max(38px, 1.25em);
-  height: max(38px, 1.25em);
+  width: 32px;
+  height: 32px;
   color: var(--coral);
-  font: 1.85rem/1.25 var(--mono);
-  text-align: center;
 }
 
 /* Résumé hierarchy is semantic: H1 page, H2 sections/profile, H3 entries/toolkit. */

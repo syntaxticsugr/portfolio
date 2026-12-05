@@ -86,7 +86,7 @@ export default function CaseStudyPage({ companyKey }: { companyKey: 'vediq' | 'h
             </section>
             <p className="case-evidence">{copy.evidenceNote}</p>
             <Link className="button button-coral" href={`${routes.home}#contact`}>
-              {shared.contactLabel} <span aria-hidden="true">↗</span>
+              {shared.contactLabel} <span aria-hidden="true">→</span>
             </Link>
           </div>
         </div>

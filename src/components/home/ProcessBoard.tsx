@@ -32,8 +32,8 @@ export function ProcessBoard({ content }: { content: ProcessBoardCopy }) {
       <div className="process-board" data-stage={stage}>
         <div className="pb-heading">
           <span>{content.heading}</span>
-          <span className="pb-heading-icon" aria-hidden="true">
-            {'{ }'}
+          <span className="pb-heading-mark" aria-hidden="true">
+            #
           </span>
         </div>
         <div className="pb-scene" aria-hidden="true">

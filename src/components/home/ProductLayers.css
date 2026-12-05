@@ -339,7 +339,9 @@
     box-shadow 0.3s;
 }
 .studio-tag-mark {
-  font-family: var(--mono, monospace);
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
   color: #ff9f7b;
 }
 .studio-tag-interface {

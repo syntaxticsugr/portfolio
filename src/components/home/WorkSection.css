@@ -49,7 +49,6 @@
 }
 .work-glyph {
   flex: none;
-  font: 700 28px/1 var(--font);
   color: var(--coral);
 }
 .work-preview {
@@ -335,10 +334,6 @@
   .work-category > span {
     display: inline-block;
     white-space: nowrap;
-  }
-  .work-glyph {
-    flex: none;
-    font-size: 25px;
   }
   .work-preview {
     margin-top: 25px;

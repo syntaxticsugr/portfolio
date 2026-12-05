@@ -164,7 +164,7 @@
           "company": "vediq",
           "appearance": "vediq",
           "category": "HEALTHCARE × APPLIED AI",
-          "symbol": "✚",
+          "symbol": "healthcare",
           "preview": {
             "image": "assets/vediq-public.png",
             "alt": "Public Vediq website showing its clinical AI and value-based care product",
@@ -204,7 +204,7 @@
           "company": "heytheo",
           "appearance": "theo",
           "category": "INVESTMENT RESEARCH × APPLIED AI",
-          "symbol": "≋",
+          "symbol": "chart",
           "preview": {
             "image": "assets/heytheo-public.png",
             "alt": "Public HeyTheo website showing its stock research, alerts and backtesting product",
@@ -253,17 +253,17 @@
       "intro": "You bring the understanding of your customer. I bring the engineering, the questions, and the persistence to make the pieces work.",
       "steps": [
         {
-          "symbol": "?",
+          "symbol": "question",
           "title": "Ask before assuming.",
           "description": "Get clear on who it’s for, what matters first, and what can wait."
         },
         {
-          "symbol": "{}",
+          "symbol": "tradeoffs",
           "title": "Make the tradeoffs clear.",
           "description": "Explain the options, choose a practical approach, and keep future changes in mind."
         },
         {
-          "symbol": "✳",
+          "symbol": "ownership",
           "title": "Own what ships.",
           "description": "I use AI throughout development. The judgment, review and responsibility for the product stay with me."
         }
