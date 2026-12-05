@@ -1,0 +1,16 @@
+# Dependencies, generated files, and local-only documentation
+.build/
+.DS_Store
+.next/
+*.tsbuildinfo
+AGENTS.md
+next-env.d.ts
+node_modules/
+out/
+playwright-report/
+syntaxticsugr/
+test-results/
+
+# Vendor artwork, fonts, licenses, and generated image inputs
+public/assets/
+src/assets/

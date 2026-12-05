@@ -1,7 +1,10 @@
-node_modules/
-dist/
-test-results/
-playwright-report/
-*.tsbuildinfo
+.build/
 .DS_Store
-research/
+.next/
+*.tsbuildinfo
+next-env.d.ts
+node_modules/
+out/
+playwright-report/
+syntaxticsugr/
+test-results/
