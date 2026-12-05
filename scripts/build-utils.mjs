@@ -3,6 +3,7 @@ import { readFile, stat } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { respondWithResumePdf } from './resume-api.mjs';
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const PAGES = Object.entries((await readContent()).seo.pages).map(([key, page]) => ({
@@ -14,6 +15,9 @@ export const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.wasm': 'application/wasm',
+  '.pdf': 'application/pdf',
   '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
@@ -73,6 +77,10 @@ export async function serve(root, { port = 0, built = false } = {}) {
   const server = createServer(async (request, response) => {
     try {
       const url = new URL(request.url, 'http://localhost');
+      if (url.pathname === '/api/resume.pdf') {
+        await respondWithResumePdf(request, response);
+        return;
+      }
       let pathname = decodeURIComponent(url.pathname);
       if (pathname.includes('\0')) throw new Error('Invalid path');
       if (pathname === '/') pathname = '/index.html';

@@ -6,5 +6,6 @@ next-env.d.ts
 node_modules/
 out/
 playwright-report/
+public/assets/pdfjs/
 syntaxticsugr/
 test-results/

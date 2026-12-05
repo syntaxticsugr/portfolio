@@ -20,7 +20,7 @@ const noScriptStyles = `
   html:not(.js) .studio-motion,
   html:not(.js) .pb-controls,
   html:not(.js) .copy-email,
-  html:not(.js) .print-page .toolbar button,
+  html:not(.js) .pdf-viewer,
   html:not(.js) .menu-toggle { display: none; }
   @media (max-width: 650px) {
     html:not(.js) { scroll-padding-top: 0; }

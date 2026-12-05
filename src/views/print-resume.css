@@ -1,504 +1,181 @@
-/* Standalone light-paper résumé. Every screen selector is scoped to this page. */
-.print-page * {
-  box-sizing: border-box;
-}
+/* Site chrome stays dark; PDF pages flow naturally with their light paper design. */
 html:has(.print-page) {
-  color-scheme: light;
+  color-scheme: dark;
+  scroll-padding-top: 0;
 }
 .print-page {
-  margin: 0;
-  background: #101112;
-  color: #232426;
+  width: var(--pdf-canvas-width, 100%);
+  min-height: 100svh;
+  background: var(--bg);
+  color: var(--white);
   font-family: var(--font);
-  font-size: 1rem;
-  line-height: 1.65;
+  line-height: var(--line-body);
 }
-.print-page a {
-  color: inherit;
-  text-underline-offset: 4px;
-  text-decoration-thickness: 1px;
-  overflow-wrap: anywhere;
-  text-decoration: underline;
+.print-page .shell {
+  width: min(1328px, calc(var(--pdf-viewport-width, 100vw) - var(--shell-gutter)));
 }
-.print-page a:hover {
-  color: #a83720;
-}
-.print-page a:focus-visible,
-.print-page button:focus-visible {
-  outline: var(--focus-width, 2px) solid #a83720;
-  outline-offset: var(--focus-offset, 4px);
-}
-.print-page button {
-  font: inherit;
-  cursor: pointer;
-}
-.print-page .toolbar {
-  max-width: 1050px;
-  margin: auto;
+.print-page .print-header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
-  padding: 27px 0;
-  color: #f5f5f1;
-  font-size: 0.875rem;
+  gap: 12px 24px;
+  min-height: var(--header-min-height);
+  padding-block: 16px;
+  border-bottom: 1px solid var(--line);
 }
-.print-page .toolbar a {
+.print-page .print-header nav {
+  max-width: 100%;
+}
+.print-page .print-back {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: var(--control-height-utility, 44px);
-  text-decoration: none;
+  min-height: var(--control-height-utility);
+  padding: 8px 16px 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: var(--text-meta);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
-.print-page .toolbar :focus-visible {
-  outline-color: #ff704b;
+.print-page .print-back:hover {
+  color: var(--coral);
+  border-color: var(--coral);
+  background: var(--surface);
 }
-.print-page .toolbar a:hover {
-  color: #ff704b;
-}
-.print-page .toolbar a svg {
-  width: 16px;
-  height: 16px;
+.print-page .print-back svg,
+.print-page .print-open-link svg {
+  width: 18px;
+  height: 18px;
   flex-shrink: 0;
 }
-.print-page .toolbar button {
-  background: #ff704b;
-  color: #191411;
-  border: 0;
-  border-radius: var(--control-radius, 6px);
-  min-height: var(--control-height-utility, 44px);
-  padding: 10px 20px;
-  font-weight: 650;
-}
-html:not(.js) .print-page .toolbar button {
-  visibility: hidden;
-}
-.print-page .paper {
-  max-width: 1050px;
+.print-page .print-document {
+  padding-bottom: var(--section-space);
   overflow-wrap: anywhere;
-  margin: 0 auto 64px;
-  background: #fafaf7;
-  padding: 64px 70px 50px;
-  box-shadow: 0 12px 50px #0003;
 }
-.print-page .identity {
+.print-page .print-document-heading {
   display: flex;
-  gap: 30px;
-  align-items: flex-start;
+  align-items: flex-end;
   justify-content: space-between;
-  padding-bottom: 30px;
-  border-bottom: 2px solid #232426;
+  gap: 24px 40px;
+  padding-block: clamp(32px, 4vw, 56px) var(--section-heading-gap);
 }
-.print-page h1,
-.print-page h2,
-.print-page h3,
-.print-page p {
-  margin: 0;
+.print-page .print-intro {
+  min-width: 0;
+}
+.print-page .print-byline {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.print-page .print-byline .ui-star {
+  width: 20px;
+  height: 20px;
+  color: var(--coral);
 }
 .print-page h1 {
-  font-size: 3.35rem;
-  line-height: 1.1;
-  letter-spacing: -0.055em;
-  font-weight: 650;
+  font-size: clamp(3rem, 4.8vw, 4.6rem);
+  font-weight: var(--heading-weight);
+  line-height: 1.13;
+  letter-spacing: -0.05em;
 }
-.print-page .role {
-  font-size: 1.25rem;
-  margin-top: 10px;
-  letter-spacing: -0.025em;
+.print-page .print-description {
+  max-width: 46ch;
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: var(--text-body);
 }
-.print-page .identity-contact {
-  font-size: 0.875rem;
-  text-align: right;
-  padding-top: 4px;
-  line-height: 1.9;
+.print-page .print-open-link {
+  flex-shrink: 0;
+  max-width: 100%;
 }
-.print-page .identity-contact a {
-  display: block;
-}
-.print-page .identity-contact p {
-  color: #5d6061;
-}
-.print-page .summary {
-  font-size: 1.05rem;
-  line-height: 1.8;
-  padding: 27px 0 30px;
-  max-width: 810px;
-}
-.print-page h2 {
-  font-size: 0.875rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  font-weight: 650;
-  color: #a83c24;
-  padding-bottom: 16px;
-  border-bottom: 1px solid #d9dcda;
-  margin-bottom: 23px;
-}
-.print-page .job {
-  margin-bottom: 29px;
-  break-inside: avoid;
-}
-.print-page .job-heading {
-  display: flex;
-  justify-content: space-between;
-  gap: 20px;
-  align-items: baseline;
-}
-.print-page h3 {
-  font-size: 1.2rem;
-  letter-spacing: -0.025em;
-  font-weight: 650;
-}
-.print-page .date {
-  font-size: 0.875rem;
-  white-space: nowrap;
-  color: #555d59;
-}
-.print-page .job-meta {
-  font-size: 0.875rem;
-  color: #616864;
-  margin-top: 3px;
-}
-.print-page .job-intro {
-  margin-top: 10px;
-}
-.print-page ul {
-  padding-left: 20px;
-  margin: 9px 0 0;
-}
-.print-page li {
-  padding-left: 2px;
-  margin: 5px 0;
-}
-.print-page li::marker {
-  color: #8a9490;
-}
-.print-page .timeline {
-  font-size: 0.8125rem;
-  line-height: 1.65;
-  color: #616864;
-  border-left: 2px solid #e0e3df;
-  padding-left: 12px;
-  margin-top: 11px;
-}
-.print-page .resume-details {
-  border-top: 2px solid #232426;
-  padding-top: 30px;
-  margin-top: 38px;
-}
-.print-page .details-heading {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  margin-bottom: 28px;
-}
-.print-page .details-heading p {
-  font-size: 1.4rem;
-  font-weight: 650;
-  letter-spacing: -0.025em;
-}
-.print-page .details-heading span {
-  font-size: 0.875rem;
-  color: #666e68;
-}
-.print-page .education-list {
-  display: grid;
-  grid-template-columns: 1fr 1.1fr 0.9fr;
-  gap: 0 24px;
-}
-.print-page .education-row {
-  display: grid;
-  grid-template-rows: subgrid;
-  grid-row: span 5;
-  row-gap: 0;
+.print-page .print-viewer {
   min-width: 0;
-  break-inside: avoid;
 }
-.print-page .education-row .date {
-  display: block;
-  margin-top: 0;
-}
-.print-page .education-row h3 {
-  font-size: 1.05rem;
-  line-height: 1.4;
-  margin-top: 7px;
-}
-.print-page .education-row p {
-  font-size: 1rem;
-  margin-top: 2px;
-}
-.print-page .education-row .education-specialisation {
-  min-height: 1.65em;
-  font-weight: 650;
-}
-.print-page .education-row .education-institution {
-  font-weight: 400;
-  color: #626963;
-  margin-top: 6px;
-}
-.print-page .education-row .education-detail {
-  font-size: 0.875rem;
-  color: #626963;
-  margin-top: 8px;
-}
-.print-page .skills {
-  display: grid;
-  grid-template-columns: 170px 1fr;
-  gap: 12px 26px;
-  margin: 0 0 31px;
-  font-size: 1rem;
-}
-.print-page .skills dt {
-  font-weight: 700;
-}
-.print-page .skills dd {
-  margin: 0;
-  color: #505852;
-}
-.print-page .secondary-section {
-  margin-top: 32px;
-}
-.print-page .project p {
-  margin-top: 7px;
-}
-.print-page .contact-links {
+.print-page .print-fallback {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px 23px;
-  font-size: 0.875rem;
-  margin-top: 13px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 24px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--text-meta);
 }
-.print-page .contact-note {
-  font-size: 0.875rem;
-  color: #626963;
-  margin-top: 10px;
+.print-page .print-fallback a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--control-height-utility);
+  max-width: 100%;
+  padding-block: 10px;
+  color: var(--white);
+  text-decoration: none;
 }
-.print-page .print-footer {
-  display: none;
+.print-page .print-fallback a::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 10px;
+  left: 0;
+  border-bottom: 1px solid currentColor;
+  pointer-events: none;
 }
-@media (max-width: 1100px) {
-  .print-page .toolbar {
-    padding: 24px;
-    margin-inline: 20px;
-  }
-  .print-page .paper {
-    margin-inline: 20px;
-    padding: 45px;
-  }
+.print-page .print-fallback a span {
+  flex-shrink: 0;
 }
-@media (max-width: 700px) {
-  .print-page .paper {
-    margin: 0 12px 24px;
-    padding: 30px 24px;
-  }
-  .print-page .toolbar {
-    margin: 0;
-    padding: 20px 24px;
-    gap: 12px;
-  }
-  .print-page .toolbar button {
-    padding: 10px 16px;
-    font-size: 0.875rem;
-  }
-  .print-page .identity {
-    display: block;
-    padding-bottom: 23px;
-  }
-  .print-page h1 {
-    font-size: 2.8rem;
-  }
-  .print-page .role {
-    font-size: 1.1rem;
-  }
-  .print-page .identity-contact {
-    text-align: left;
-    margin-top: 17px;
-  }
-  .print-page .identity-contact a {
-    display: inline-block;
-    margin-right: 14px;
-  }
-  .print-page .summary {
-    font-size: 1rem;
-  }
-  .print-page .job-heading,
-  .print-page .education-row {
-    display: block;
-  }
-  .print-page .date {
-    display: block;
-    margin-top: 5px;
-    white-space: normal;
-  }
-  .print-page .job {
-    margin-bottom: 27px;
-  }
-  .print-page .skills {
-    grid-template-columns: 1fr;
-    gap: 5px;
-  }
-  .print-page .skills dd {
-    margin-bottom: 12px;
-  }
-  .print-page .details-heading {
-    display: block;
-  }
-  .print-page .details-heading span {
-    display: block;
-    margin-top: 3px;
-  }
-  .print-page .contact-links {
-    gap: 13px 20px;
-  }
+.print-page .print-fallback a:hover {
+  color: var(--coral);
 }
 @media (max-width: 700px) {
-  .print-page .education-list {
-    grid-template-columns: 1fr;
-    gap: 22px;
+  .print-page .print-document-heading {
+    flex-direction: column;
+    align-items: flex-start;
   }
-  .print-page .education-row {
-    display: block;
-    grid-row: auto;
+  .print-page .print-open-link {
+    width: 100%;
+    justify-content: space-between;
   }
-}
-@page resume {
-  size: A4;
-  margin: 15mm 16mm;
 }
 @media print {
   html:has(.print-page) {
-    font-size: 10pt;
-  }
-  body:has(.print-page) {
-    background: #fff;
+    color-scheme: light;
+    background: white;
   }
   .print-page {
-    background: #fff;
-    color: #16191b;
-    font-size: 1rem;
-    line-height: 1.4;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
+    width: 100%;
+    background: white;
+    color: #232426;
   }
-  .print-page .toolbar {
+  .print-page .print-header,
+  .print-page .print-open-link,
+  .print-page .print-byline,
+  .print-page .pdf-viewer,
+  .print-page .site-footer {
     display: none;
   }
-  .print-page .paper {
-    max-width: none;
-    padding: 0;
-    margin: 0;
-    box-shadow: none;
-    background: #fff;
-  }
-  .print-page h1 {
-    font-size: 2.9rem;
-  }
-  .print-page .role {
-    font-size: 1.18rem;
-  }
-  .print-page .identity {
-    padding-bottom: 16px;
-  }
-  .print-page .identity-contact {
-    font-size: 0.91rem;
-    line-height: 1.75;
-  }
-  .print-page .summary {
-    font-size: 1.05rem;
-    padding: 17px 0 21px;
-    line-height: 1.5;
-  }
-  .print-page h2 {
-    font-size: 0.94rem;
-    margin-bottom: 15px;
-    padding-bottom: 9px;
-    color: #84351f;
-  }
-  .print-page h3 {
-    font-size: 1.16rem;
-  }
-  .print-page .date,
-  .print-page .job-meta {
-    font-size: 0.92rem;
-  }
-  .print-page .job {
-    margin-bottom: 21px;
-  }
-  .print-page .job-intro {
-    margin-top: 7px;
-  }
-  .print-page ul {
-    margin-top: 6px;
-  }
-  .print-page li {
-    margin: 4px 0;
-  }
-  .print-page .timeline {
-    font-size: 0.85rem;
-    margin-top: 9px;
-  }
-  .print-page .resume-details {
-    break-before: page;
-    border: 0;
-    margin: 0;
+  .print-page .print-document {
+    width: 100%;
     padding: 0;
   }
-  .print-page .details-heading {
-    border-bottom: 2px solid #232426;
-    padding-bottom: 15px;
-    margin-bottom: 25px;
-  }
-  .print-page .details-heading p {
-    font-size: 1.5rem;
-  }
-  .print-page .education-list {
-    grid-template-columns: 1fr 1.1fr 0.9fr;
-    gap: 0 20px;
-  }
-  .print-page .education-row {
-    display: grid;
-    grid-row: span 5;
-  }
-  .print-page .education-row h3 {
-    font-size: 1.1rem;
-  }
-  .print-page .education-row p {
-    font-size: 1rem;
-  }
-  .print-page .education-row .education-specialisation {
-    min-height: 1.4em;
-  }
-  .print-page .education-row .education-detail {
-    font-size: 0.94rem;
-  }
-  .print-page .skills {
-    grid-template-columns: 140px 1fr;
-    gap: 12px 22px;
-    font-size: 1rem;
-  }
-  .print-page .secondary-section {
-    margin-top: 28px;
-  }
-  .print-page a {
-    text-decoration: none;
+  .print-page .heading-accent,
+  .print-page .print-description,
+  .print-page .print-fallback,
+  .print-page .print-fallback a {
     color: inherit;
   }
-  .print-page .contact-links {
-    font-size: 0.95rem;
+  .print-page .print-viewer {
+    padding: 0;
+    border: 0;
+    background: transparent;
   }
-  .print-page .contact-note {
-    font-size: 0.95rem;
+  .print-page .print-fallback a::after {
+    content: ' (' attr(href) ')';
   }
-  .print-page .print-footer {
-    display: block;
-    margin-top: 29px;
-    padding-top: 12px;
-    border-top: 1px solid #d9dcda;
-    font-size: 0.9rem;
-    color: #58635c;
-  }
-}
-.print-page .paper {
-  page: resume;
 }

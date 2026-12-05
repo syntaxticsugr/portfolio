@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { ROOT, PAGES, readContent, publicAssetPath, serve, launchBrowser } from './build-utils.mjs';
+import { driveFileLinks } from '../src/lib/drive-file.ts';
+import { resumePdfFixture } from '../tests/fixtures/resume-pdf.mjs';
 
 const content = await readContent();
 const output = resolve(ROOT, 'out');
@@ -23,6 +25,34 @@ const origin = new URL(content.seo.origin).origin;
 const identity = { ...content.shared.identity, website: content.shared.identity.website.label };
 const format = (text) => text.replace(/\{(\w+)\}/g, (match, key) => identity[key] ?? match);
 const socialImage = new URL(content.seo.socialImage.path, `${origin}/`).href;
+const resumeDocument = driveFileLinks(content.print.document.url);
+
+async function verifyPdfViewer(page, enhanced = false) {
+  assert.equal(await page.locator('iframe').count(), 0, 'The PDF must render in the page');
+  if (enhanced) {
+    await page.locator('.pdf-page canvas').first().waitFor({ state: 'visible' });
+    assert.equal(await page.locator('.pdf-page').count(), 2, 'Every PDF page must render');
+    await page
+      .locator('.pdf-text-layer')
+      .getByText('Local PDF preview fixture', { exact: true })
+      .waitFor({ state: 'visible' });
+  } else
+    assert(!(await page.locator('.pdf-viewer').isVisible()), 'No-JS must not show endless loading');
+  const open = page.getByRole('link', { name: content.print.printLabel, exact: true });
+  assert(await open.isVisible(), 'The external print link must be visible');
+  assert.equal(await open.getAttribute('href'), resumeDocument.viewUrl);
+  assert.equal(await open.getAttribute('target'), '_blank');
+  const fallback = page.locator('.print-fallback');
+  assert(await fallback.isVisible(), 'The Drive fallback must remain available');
+  assert((await fallback.innerText()).includes(content.print.document.fallbackText));
+  assert.equal(
+    await fallback
+      .getByRole('link', { name: content.print.document.linkLabel, exact: true })
+      .getAttribute('href'),
+    resumeDocument.viewUrl,
+  );
+}
+
 const server = await serve(output, { built: true });
 let browser;
 try {
@@ -49,7 +79,7 @@ try {
     );
   const publicAssets = await readdir(resolve(output, 'assets'), { recursive: true });
   assert(
-    !publicAssets.some((file) => /\.(?:woff2?|ttf|otf)$/i.test(file)),
+    !publicAssets.some((file) => !file.startsWith('pdfjs/') && /\.(?:woff2?|ttf|otf)$/i.test(file)),
     'Source fonts must only be published through next/font, without raw public copies',
   );
   for (const license of ['Manrope-OFL.LICENSE', 'IBM-Plex-Mono-OFL.LICENSE']) {
@@ -111,6 +141,16 @@ try {
     viewport: { width: 1440, height: 1000 },
     reducedMotion: 'reduce',
   });
+  // Exercise real PDF rendering while keeping network failures deterministic.
+  for (const context of [noJS, enhanced])
+    await context.route(
+      (url) => url.pathname === '/api/resume.pdf',
+      (route) =>
+        route.fulfill({
+          contentType: 'application/pdf',
+          body: Buffer.from(resumePdfFixture()),
+        }),
+    );
   for (const page of PAGES) {
     const copy = content[page.key] || content.caseStudies[page.key];
     const study = content.caseStudies[page.key];
@@ -161,7 +201,17 @@ try {
         !!document.querySelector('.main-nav').getBoundingClientRect().height,
     }));
     assert.equal(state.h1, 1, `${page.key}: expected one H1`);
-    assert(state.text.length > 250, `${page.key}: useful text missing without JavaScript`);
+    if (page.key === 'print') {
+      assert.equal(
+        (await tab.locator('h1').innerText()).replace(/\s+/g, ' '),
+        `${content.print.heading.text}${content.print.heading.accent}${content.print.heading.suffix ?? ''}`.replace(
+          /\s+/g,
+          ' ',
+        ),
+      );
+      assert(state.text.includes(content.print.document.description));
+      await verifyPdfViewer(tab);
+    } else assert(state.text.length > 250, `${page.key}: useful text missing without JavaScript`);
     assert.equal(state.canonical, origin + page.path);
     assert.equal(state.title, format(copy.pageTitle));
     assert.equal(state.descriptions, 1);
@@ -317,28 +367,7 @@ try {
       await hydrated.locator('.pb-controls [data-stage="design"]').click();
       assert.equal(await hydrated.locator('.process-board').getAttribute('data-stage'), 'design');
     }
-    if (page.key === 'print') {
-      await hydrated.evaluate(() => {
-        window.print = () => {
-          document.documentElement.dataset.printRequested = 'true';
-        };
-      });
-      await hydrated.getByRole('button', { name: content.print.printLabel, exact: true }).click();
-      assert.equal(
-        await hydrated.locator('html').getAttribute('data-print-requested'),
-        'true',
-        'Print button should invoke the browser print dialog',
-      );
-      const pdf = await hydrated.pdf({
-        format: 'A4',
-        printBackground: true,
-        preferCSSPageSize: true,
-      });
-      const pageCount = (pdf.toString('latin1').match(/\/Type\s*\/Page\b/g) || []).length;
-      assert.equal(pageCount, 2, 'Print résumé should remain two A4 pages');
-      await mkdir(resolve(ROOT, '.build'), { recursive: true });
-      await writeFile(resolve(ROOT, '.build/resume-A4.pdf'), pdf);
-    }
+    if (page.key === 'print') await verifyPdfViewer(hydrated, true);
     await hydrated.close();
     console.log(
       `PASS ${page.path}: initial HTML, no-JS navigation/content, metadata, runtime assets`,
@@ -360,11 +389,14 @@ try {
           'canonical, social metadata and JSON-LD',
           'desktop runtime controls and asset loading',
           'no mobile horizontal overflow',
-          'two A4 résumé pages',
+          'PDF rendering, external print link and no-JS fallback',
           'clean publish output',
           'robots and sitemap',
           'HTTP 404',
         ],
+        externalServices: {
+          googleDrive: 'PDF endpoint stubbed locally; live fetch checked separately.',
+        },
         liveDeploymentPerformed: false,
       },
       null,
@@ -372,7 +404,7 @@ try {
     ) + '\n',
   );
   console.log(
-    `PASS ${mode}: clean static export, robots/sitemap, two-page print résumé and true 404.\nLocal checks only; no deployment performed.`,
+    `PASS ${mode}: clean static export, robots/sitemap, PDF rendering and true 404.\nLocal checks only; PDF endpoint stubbed and no deployment performed.`,
   );
 } finally {
   await browser?.close();

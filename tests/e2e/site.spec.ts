@@ -1,8 +1,11 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import content from '../../src/content/site.json' with { type: 'json' };
+import { resumeDocument, stubDrivePreview } from './drive-preview';
+import { resumePdfFixture } from '../fixtures/resume-pdf.mjs';
 
 test.use({ reducedMotion: 'reduce' });
+test.beforeEach(async ({ context }) => stubDrivePreview(context));
 
 type PageKey = keyof typeof content.seo.pages;
 const format = (text: string) => text.replace(/\{name\}/g, content.shared.identity.name);
@@ -144,7 +147,9 @@ test('project details lead to authored build notes', async ({ page }) => {
   await expectDividerAtHeader(page, 'work');
 });
 
-test('résumé uses shared content and links to its separate print page', async ({ page }) => {
+test('résumé uses shared content and opens its live PDF with an external print link', async ({
+  page,
+}) => {
   await page.goto('/resume');
   await ready(page);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
@@ -163,9 +168,341 @@ test('résumé uses shared content and links to its separate print page', async 
   await page.getByRole('link', { name: content.resume.printButtonLabel }).click();
   await expect(page).toHaveURL(/\/resume-print$/);
   await expect(page.locator('.print-page')).toBeVisible();
-  await expect(page.locator('.paper')).toContainText(content.print.skills.title);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    headingText(content.print.heading),
+  );
+  await expect(page.locator('.pdf-viewer')).toHaveAttribute('data-state', 'ready');
+  await expect(page.locator('.pdf-viewer')).toHaveAttribute(
+    'aria-label',
+    content.print.document.title,
+  );
+  await expect(page.locator('.pdf-page')).toHaveCount(2);
+  await expect(
+    page.locator('.pdf-text-layer').getByText('Local PDF preview fixture'),
+  ).toBeVisible();
+  await expect(page.locator('iframe')).toHaveCount(0);
+  const openPdf = page.getByRole('link', { name: content.print.printLabel, exact: true });
+  await expect(openPdf).toHaveAttribute('href', resumeDocument.viewUrl);
+  await expect(openPdf).toHaveAttribute('target', '_blank');
+  const popup = page.waitForEvent('popup');
+  await openPdf.click();
+  const drive = await popup;
+  await expect(drive).toHaveURL(resumeDocument.viewUrl);
+  await drive.close();
   await page.getByRole('link', { name: content.print.backLabel }).click();
   await expect(page).toHaveURL(/\/resume$/);
+});
+
+test('PDF loading stays visible until the document is ready', async ({ context, page }) => {
+  await page.addInitScript(() => {
+    const originalFetch = window.fetch;
+    const requests: (RequestCache | undefined)[] = [];
+    Object.defineProperty(window, '__pdfRequestCaches', { value: requests });
+    window.fetch = (input, init) => {
+      const url = input instanceof Request ? input.url : String(input);
+      if (new URL(url, location.href).pathname === '/api/resume.pdf')
+        requests.push(init?.cache ?? (input instanceof Request ? input.cache : undefined));
+      return originalFetch(input, init);
+    };
+  });
+  let release!: () => void;
+  let requested = false;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await context.route(
+    (url) => url.pathname === '/api/resume.pdf',
+    async (route) => {
+      requested = true;
+      await gate;
+      await route.fulfill({
+        contentType: 'application/pdf',
+        body: Buffer.from(resumePdfFixture()),
+      });
+    },
+  );
+  try {
+    await page.goto('/resume-print');
+    await ready(page);
+    await expect.poll(() => requested).toBe(true);
+    await expect(page.locator('.pdf-viewer')).toHaveAttribute('data-state', 'loading');
+    await expect(page.locator('.pdf-loading')).toHaveAttribute('role', 'status');
+    await expect(page.locator('.pdf-loading')).toContainText(content.print.viewer.loadingLabel);
+    await expect(page.locator('.pdf-loading')).toContainText(
+      content.print.viewer.loadingDescription,
+    );
+    const titleBarOffset = await page.locator('.pdf-skeleton').evaluate((skeleton) => {
+      const container = skeleton.getBoundingClientRect();
+      const title = skeleton.firstElementChild!.getBoundingClientRect();
+      return Math.abs(title.left + title.width / 2 - (container.left + container.width / 2));
+    });
+    expect(titleBarOffset, 'The skeleton title should be centered').toBeLessThanOrEqual(1);
+    const cacheModes = await page.evaluate(
+      () => (window as unknown as { __pdfRequestCaches: string[] }).__pdfRequestCaches,
+    );
+    expect(cacheModes.length).toBeGreaterThan(0);
+    expect(cacheModes.every((mode) => mode === 'no-store')).toBe(true);
+    await expect(
+      page.getByRole('button', { name: content.print.viewer.zoomInLabel }),
+    ).toBeDisabled();
+  } finally {
+    release();
+  }
+  await expect(page.locator('.pdf-viewer')).toHaveAttribute('data-state', 'ready');
+  await expect(page.locator('.pdf-loading')).toHaveCount(0);
+  await expect(
+    page.locator('.pdf-text-layer').getByText('Local PDF preview fixture'),
+  ).toBeVisible();
+});
+
+test('PDF failures keep the Drive link usable and retry loads the document', async ({
+  context,
+  page,
+}) => {
+  let unavailable = true;
+  await context.route(
+    (url) => url.pathname === '/api/resume.pdf',
+    (route) =>
+      unavailable
+        ? route.fulfill({
+            status: 502,
+            contentType: 'application/json',
+            body: JSON.stringify({ error: 'The résumé is temporarily unavailable.' }),
+          })
+        : route.fulfill({ contentType: 'application/pdf', body: Buffer.from(resumePdfFixture()) }),
+  );
+  await page.goto('/resume-print');
+  await ready(page);
+  await expect(page.locator('.pdf-viewer')).toHaveAttribute('data-state', 'error');
+  await expect(page.locator('.pdf-error')).toHaveAttribute('role', 'alert');
+  await expect(page.locator('.pdf-error')).toContainText(content.print.viewer.errorTitle);
+  await expect(page.locator('.pdf-loading')).toHaveCount(0);
+  const fallback = page.locator('.print-fallback');
+  await expect(fallback).toBeVisible();
+  await expect(fallback).toContainText(content.print.document.fallbackText);
+  await expect(
+    fallback.getByRole('link', { name: content.print.document.linkLabel, exact: true }),
+  ).toHaveAttribute('href', resumeDocument.viewUrl);
+  await expect(page.getByRole('link', { name: content.print.backLabel })).toBeVisible();
+  unavailable = false;
+  await page.getByRole('button', { name: content.print.viewer.retryLabel }).click();
+  await expect(page.locator('.pdf-viewer')).toHaveAttribute('data-state', 'ready');
+  await expect(page.locator('.pdf-error')).toHaveCount(0);
+  await expect(page.locator('.pdf-page')).toHaveCount(2);
+  await expect(page.locator('.pdf-text-layer').getByText('Second résumé page')).toBeVisible();
+});
+
+test('PDF zoom grows the website, while text and links remain accessible across all pages', async ({
+  context,
+  page,
+}) => {
+  await context.route('https://example.com/', (route) =>
+    route.fulfill({
+      contentType: 'text/html; charset=utf-8',
+      body: '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>PDF link destination</title></head><body>PDF link destination</body></html>',
+    }),
+  );
+  await page.goto('/resume-print');
+  await ready(page);
+  await expect(page.locator('.pdf-viewer')).toHaveAttribute('data-state', 'ready');
+  await expect(page.locator('.pdf-page')).toHaveCount(2);
+  await expect(page.locator('.pdf-text-layer').getByText('Second résumé page')).toBeVisible();
+  const sheet = page.locator('.pdf-sheet').first();
+  const dimensions = () =>
+    sheet.evaluate((element) => ({
+      width: element.getBoundingClientRect().width,
+      height: element.getBoundingClientRect().height,
+      documentHeight: document.documentElement.scrollHeight,
+    }));
+  const zoomIn = page.getByRole('button', { name: content.print.viewer.zoomInLabel });
+  const fit = page.getByRole('button', { name: content.print.viewer.resetZoomLabel });
+  await expect(fit).toHaveAttribute('aria-pressed', 'true');
+  await expect
+    .poll(async () => {
+      const available = await page.locator('.pdf-viewer').evaluate((viewer) => viewer.clientWidth);
+      return Math.abs((await dimensions()).width - available);
+    })
+    .toBeLessThanOrEqual(1);
+  const initial = await dimensions();
+  for (let zoom = 175; zoom <= 250; zoom += 25) {
+    await zoomIn.click();
+    await expect(page.locator('.pdf-toolbar output')).toHaveText(`${zoom}%`);
+  }
+  await expect.poll(async () => (await dimensions()).width).toBeGreaterThan(initial.width * 1.45);
+  await expect.poll(async () => (await dimensions()).height).toBeGreaterThan(initial.height * 1.45);
+  await expect
+    .poll(async () => (await dimensions()).documentHeight)
+    .toBeGreaterThan(initial.documentHeight + initial.height * 0.8);
+  await expect(page.locator('.pdf-sheet[data-rendering]')).toHaveCount(0);
+
+  const text = page.locator('.pdf-text-layer').getByText('Local PDF preview fixture');
+  const selection = await text.evaluate((element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const selection = window.getSelection();
+    selection?.removeAllRanges();
+    selection?.addRange(range);
+    return { text: selection?.toString(), userSelect: getComputedStyle(element).userSelect };
+  });
+  expect(selection.text).toBe('Local PDF preview fixture');
+  expect(selection.userSelect).not.toBe('none');
+  await page.evaluate(() => window.getSelection()?.removeAllRanges());
+
+  await sheet.hover({ position: { x: 200, y: 200 } });
+  const scrollBefore = await page.evaluate(() => scrollY);
+  await page.mouse.wheel(0, 400);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(scrollBefore + 100);
+  const nestedScrollers = await page.locator('.pdf-viewer').evaluate(
+    (viewer) =>
+      [viewer, ...viewer.querySelectorAll('*')].filter((element) => {
+        const style = getComputedStyle(element);
+        return (
+          /auto|scroll/.test(style.overflowY) && element.scrollHeight > element.clientHeight + 1
+        );
+      }).length,
+  );
+  expect(nestedScrollers).toBe(0);
+
+  const link = page.locator('.pdf-annotations a[href="https://example.com/"]');
+  await expect(link).toHaveAttribute('target', '_blank');
+  await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  await link.focus();
+  await expect(link).toBeFocused();
+  const popup = page.waitForEvent('popup');
+  await page.keyboard.press('Enter');
+  const destination = await popup;
+  await expect(destination).toHaveURL('https://example.com/');
+  await destination.close();
+  await fit.click();
+  await expect(fit).toHaveAttribute('aria-pressed', 'true');
+  await expect
+    .poll(async () => {
+      const available = await page.locator('.pdf-viewer').evaluate((viewer) => viewer.clientWidth);
+      return Math.abs((await dimensions()).width - available);
+    })
+    .toBeLessThanOrEqual(1);
+  expect(Math.abs((await dimensions()).width - initial.width)).toBeLessThanOrEqual(1);
+});
+
+test('PDF stays centered through 500% zoom and fit follows the available width', async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  await page.setViewportSize({ width: 2558, height: 1100 });
+  await page.goto('/resume-print');
+  await ready(page);
+  await expect(page.locator('.pdf-viewer')).toHaveAttribute('data-state', 'ready');
+  const sheet = page.locator('.pdf-sheet').first();
+  const zoomIn = page.getByRole('button', { name: content.print.viewer.zoomInLabel });
+  const fit = page.getByRole('button', { name: content.print.viewer.resetZoomLabel });
+  const bounds = () =>
+    sheet.evaluate((element) => {
+      const rectangle = element.getBoundingClientRect();
+      return {
+        left: rectangle.left,
+        right: rectangle.right,
+        width: rectangle.width,
+        viewportWidth: document.documentElement.clientWidth,
+      };
+    });
+  const expectCentered = async () => {
+    await expect
+      .poll(async () => {
+        const box = await bounds();
+        return Math.abs((box.left + box.right - box.viewportWidth) / 2);
+      })
+      .toBeLessThanOrEqual(2);
+  };
+  const expectFit = async () => {
+    await expect(fit).toHaveAttribute('aria-pressed', 'true');
+    await expect
+      .poll(async () => {
+        const available = await page
+          .locator('.pdf-viewer')
+          .evaluate((viewer) => viewer.clientWidth);
+        return Math.abs((await bounds()).width - available);
+      })
+      .toBeLessThanOrEqual(1);
+    await expect.poll(() => page.evaluate(() => scrollX)).toBe(0);
+    await expectCentered();
+  };
+  await expectFit();
+  let widthAt200Percent = 0;
+  for (let zoom = 175; zoom <= 500; zoom += 25) {
+    await zoomIn.click();
+    await expect(page.locator('.pdf-toolbar output')).toHaveText(`${zoom}%`);
+    await expectCentered();
+    if (zoom === 200) {
+      widthAt200Percent = (await bounds()).width;
+      // This catches overflow of the 1328px site shell even before viewport overflow starts.
+      expect((await bounds()).width).toBeGreaterThan(
+        await page.locator('.pdf-viewer').evaluate((viewer) => viewer.clientWidth),
+      );
+      expect((await bounds()).width).toBeLessThan((await bounds()).viewportWidth);
+    }
+  }
+  await expect(zoomIn).toBeDisabled();
+  await expect(page.locator('.pdf-sheet[data-rendering]')).toHaveCount(0);
+  expect((await bounds()).width).toBe(widthAt200Percent * 2.5);
+
+  await page.evaluate(() => window.scrollTo({ left: 0, top: scrollY, behavior: 'instant' }));
+  await expect.poll(async () => (await bounds()).left).toBeGreaterThanOrEqual(0);
+  await page.evaluate(() =>
+    window.scrollTo({
+      left: document.documentElement.scrollWidth,
+      top: scrollY,
+      behavior: 'instant',
+    }),
+  );
+  await expect
+    .poll(async () => {
+      const box = await bounds();
+      return box.right - box.viewportWidth;
+    })
+    .toBeLessThanOrEqual(1);
+
+  await fit.click();
+  await expectFit();
+  await expect(page.locator('.pdf-toolbar output')).not.toHaveText('100%');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expectFit();
+  for (let zoom = 125; zoom <= 225; zoom += 25) {
+    await zoomIn.click();
+    await expect(page.locator('.pdf-toolbar output')).toHaveText(`${zoom}%`);
+    await expectCentered();
+  }
+  const innerScrollers = await page.locator('.pdf-viewer').evaluate(
+    (viewer) =>
+      [viewer, ...viewer.querySelectorAll('*')].filter((element) => {
+        const style = getComputedStyle(element);
+        return (
+          (/auto|scroll/.test(style.overflowY) &&
+            element.scrollHeight > element.clientHeight + 1) ||
+          (/auto|scroll/.test(style.overflowX) && element.scrollWidth > element.clientWidth + 1)
+        );
+      }).length,
+  );
+  expect(innerScrollers).toBe(0);
+  await fit.click();
+  await expectFit();
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await expectFit();
+  for (let zoom = 175; zoom <= 500; zoom += 25) {
+    await zoomIn.click();
+    await expect(page.locator('.pdf-toolbar output')).toHaveText(`${zoom}%`);
+  }
+  await expectCentered();
+  await page.getByRole('link', { name: content.print.backLabel }).click();
+  await expect(page).toHaveURL(/\/resume$/);
+  await expect(page.locator('.print-page')).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => scrollX)).toBe(0);
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      ),
+    )
+    .toBeLessThanOrEqual(1);
 });
 
 test('email copy reports success', async ({ page }) => {
@@ -224,7 +561,11 @@ test('exported routes navigate without reloads and restore hashes, metadata and 
       'preserved';
   });
   page.on('request', (request) => {
-    if (request.isNavigationRequest() && request.resourceType() === 'document')
+    if (
+      request.isNavigationRequest() &&
+      request.resourceType() === 'document' &&
+      request.frame() === page.mainFrame()
+    )
       documentRequests.push(request.url());
   });
 
@@ -240,10 +581,11 @@ test('exported routes navigate without reloads and restore hashes, metadata and 
   await expect(page).toHaveURL(/\/resume-print$/);
   await expectMetadata(page, 'print');
   await expect(page.locator('.site-header')).toHaveCount(0);
-  await expect(page.locator('.paper')).toBeVisible();
+  await expect(page.locator('.print-document')).toBeVisible();
+  await expect(page.locator('.pdf-viewer')).toHaveAttribute('data-state', 'ready');
   await expect
     .poll(() => page.evaluate(() => getComputedStyle(document.documentElement).colorScheme))
-    .toBe('light');
+    .toBe('dark');
 
   await page.getByRole('link', { name: content.print.backLabel }).click();
   await expect(page).toHaveURL(/\/resume$/);

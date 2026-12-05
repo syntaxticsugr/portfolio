@@ -1,9 +1,11 @@
 import { expect, test } from '@playwright/test';
 import content from '../../src/content/site.json' with { type: 'json' };
+import { stubDrivePreview } from './drive-preview';
 
 test.use({ reducedMotion: 'reduce', viewport: { width: 320, height: 900 } });
 
-test('narrow pages retain all content when text is enlarged to 200%', async ({ page }) => {
+test('narrow pages retain all content when text is enlarged to 200%', async ({ context, page }) => {
+  await stubDrivePreview(context);
   for (const { path } of Object.values(content.seo.pages)) {
     await page.goto(path);
     await expect(page.locator('html')).toHaveClass(/\bjs\b/);

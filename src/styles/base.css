@@ -110,7 +110,8 @@ a:hover {
   color: var(--coral);
 }
 .shell {
-  width: min(1328px, calc(100% - 112px));
+  --shell-gutter: 112px;
+  width: min(1328px, calc(100% - var(--shell-gutter)));
   margin-inline: auto;
 }
 .eyebrow {
@@ -542,7 +543,8 @@ html:not(.js) .back-to-top {
 }
 @media (max-width: 1180px) {
   .shell {
-    width: calc(100% - 72px);
+    --shell-gutter: 72px;
+    width: calc(100% - var(--shell-gutter));
   }
   .hero-grid {
     gap: 6px;
@@ -563,7 +565,8 @@ html:not(.js) .back-to-top {
     --section-title: 2.65rem;
   }
   .shell {
-    width: calc(100% - 48px);
+    --shell-gutter: 48px;
+    width: calc(100% - var(--shell-gutter));
   }
   .wordmark {
     font-size: 1.1rem;
@@ -620,7 +623,8 @@ html:not(.js) .back-to-top {
     --section-title: clamp(2.05rem, 8.9vw, 2.8rem);
   }
   .shell {
-    width: calc(100% - 40px);
+    --shell-gutter: 40px;
+    width: calc(100% - var(--shell-gutter));
   }
   .header-inner {
     gap: 4px 14px;
@@ -738,7 +742,8 @@ html:not(.js) .back-to-top {
 }
 @media (max-width: 370px) {
   .shell {
-    width: calc(100% - 32px);
+    --shell-gutter: 32px;
+    width: calc(100% - var(--shell-gutter));
   }
   .header-inner {
     gap: 4px 10px;

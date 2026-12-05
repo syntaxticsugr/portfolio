@@ -365,15 +365,7 @@
             "Clinical coding suggestions with reference data, validation and evaluation.",
             "Population-health dashboards, care-gap workflows and releases."
           ],
-          "note": "",
-          "printSummary": "Engineering ownership across a clinical AI and population-health platform.",
-          "printHighlights": [
-            "Built ambient encounter workflows for draft clinical summaries and treatment plans, with clinician review.",
-            "Designed coding suggestions for diagnoses and procedures, supported by reference data, validation rules and an evaluation framework.",
-            "Integrated patient-chart access and clinician-reviewed encounter updates into health-record workflows.",
-            "Built population-health tools for diagnosis recapture, care gaps, and patient outreach; manage cloud infrastructure, deployments, and releases."
-          ],
-          "printNote": ""
+          "note": ""
         },
         {
           "id": "heytheo",
@@ -389,15 +381,7 @@
             "AI agent tools, financial data pipelines, alerts and strategy backtesting.",
             "Cloud deployments and releases across the App Store, Google Play and web."
           ],
-          "note": "Internship: Mar–May 2025 · Full-time: Jun 2025–Jul 2026 · Part-time: Aug 2026–present.",
-          "printSummary": "Started as the sole engineer and built the product from an empty repository.",
-          "printHighlights": [
-            "Architected a multi-service Python backend and Flutter application for mobile and web.",
-            "Designed an AI agent tool layer that connects models to product actions and backend services.",
-            "Built financial data pipelines, alerting, and strategy backtesting.",
-            "Manage cloud infrastructure, containers, environments, and App Store, Google Play, and web releases; established documentation and code-review practices."
-          ],
-          "printNote": "Internship: Mar–May 2025 · Full-time: Jun 2025–Jul 2026 · Part-time: Aug 2026–present"
+          "note": "Internship: Mar–May 2025 · Full-time: Jun 2025–Jul 2026 · Part-time: Aug 2026–present."
         },
         {
           "id": "muzee",
@@ -413,14 +397,7 @@
             "Model serving with Vertex AI, Docker and TorchServe.",
             "React/Tailwind interfaces, FastAPI services and cloud deployment."
           ],
-          "note": "Earlier roles: AI Intern, Nov 2024–Jan 2025; Full Stack Intern, Feb–Mar 2025.",
-          "printSummary": "Joined an AI video-editing platform on the ML side and expanded into full-stack ownership.",
-          "printHighlights": [
-            "Developed an AI solution for adding foley and background music to silent videos.",
-            "Served ML models on GCP Vertex AI and built a Docker/TorchServe deployment pipeline.",
-            "Built React and Tailwind interfaces, FastAPI services, and deployment workflows across AWS Amplify and Beam."
-          ],
-          "printNote": "Earlier roles: AI Intern, Nov 2024–Jan 2025; Full Stack Intern, Feb–Mar 2025."
+          "note": "Earlier roles: AI Intern, Nov 2024–Jan 2025; Full Stack Intern, Feb–Mar 2025."
         }
       ]
     },
@@ -456,64 +433,33 @@
     "description": "{name} — product engineer. Experience, education, skills, and contact information.",
     "actionsLabel": "Résumé actions",
     "backLabel": "Back to résumé",
-    "printLabel": "Print / save PDF",
-    "role": "Product engineer · Founding engineer",
-    "summary": "I work directly with early-stage founders to design, build, and ship software. My work connects product interfaces, backend services, applied AI, and infrastructure—from the first implementation through deployment and ongoing development.",
-    "detailsHeading": "Education, skills & independent work",
-    "skills": {
-      "title": "Technical skills",
-      "items": [
-        {
-          "label": "Product development",
-          "items": [
-            "Flutter",
-            "React",
-            "TypeScript",
-            "JavaScript",
-            "Dart",
-            "FastAPI",
-            "Python",
-            "Kotlin",
-            "Jetpack Compose"
-          ]
-        },
-        {
-          "label": "Applied AI",
-          "items": [
-            "AI agents",
-            "MCP",
-            "RAG",
-            "tool calling",
-            "OpenAI API",
-            "LangChain",
-            "LlamaIndex",
-            "CrewAI"
-          ]
-        },
-        {
-          "label": "Machine learning",
-          "items": ["PyTorch", "TensorFlow", "Keras", "TorchServe", "OpenCV", "YOLO"]
-        },
-        {
-          "label": "Infrastructure & data",
-          "items": ["AWS", "Google Cloud", "Docker", "SQL", "Firebase", "MongoDB", "Git", "GitHub"]
-        }
-      ]
+    "printLabel": "Open / print PDF",
+    "heading": {
+      "text": "The ",
+      "accent": "résumé",
+      "accentOnNewLine": false,
+      "suffix": "."
     },
-    "independentWork": {
-      "title": "Independent work",
-      "items": [
-        {
-          "title": "ViPER4Android Presets & Converter",
-          "url": "https://github.com/syntaxticsugr/ViPER4Android-Presets",
-          "description": "Open-source Android audio presets, device corrections, and impulse responses, with tools for converting preset formats and packaging the collection.",
-          "meta": "Python · Android · Open source"
-        }
-      ]
+    "document": {
+      "url": "https://drive.google.com/file/d/1FVz55QUyDZr3plrE7vd9KKH5Lq4HGyX6/view?usp=sharing",
+      "title": "Résumé PDF preview",
+      "description": "Experience, skills, and the work behind the products.",
+      "fallbackText": "Preview not loading?",
+      "linkLabel": "Open PDF in Google Drive"
     },
-    "contactTitle": "Find me online",
-    "contactTemplate": "{email} · {website}",
-    "footerTemplate": "Portfolio and product work: {website}"
+    "viewer": {
+      "loadingLabel": "Loading the résumé…",
+      "loadingDescription": "Getting the latest version.",
+      "errorTitle": "The résumé couldn’t load.",
+      "errorDescription": "Please try again, or open the PDF using the link below.",
+      "retryLabel": "Try again",
+      "zoomInLabel": "Zoom in",
+      "zoomOutLabel": "Zoom out",
+      "resetZoomLabel": "Fit to page width",
+      "zoomLabel": "Document zoom",
+      "pageLabel": "Page {page} of {total}",
+      "renderingLabel": "Updating the preview…"
+    }
   },
   "caseStudies": {
     "shared": {

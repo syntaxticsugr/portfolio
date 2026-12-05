@@ -2,6 +2,7 @@ import { stat } from 'node:fs/promises';
 import { resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { routes } from '../src/lib/routes.ts';
+import { driveFileLinks } from '../src/lib/drive-file.ts';
 import { isSymbolName, symbolPaths } from '../src/lib/symbols.ts';
 
 const PUBLIC = fileURLToPath(new URL('../public/', import.meta.url));
@@ -246,21 +247,10 @@ export async function validateContent(content, { publicDirectory = PUBLIC } = {}
     const path = `resume.experience.items.${index}`;
     fields(
       path,
-      [
-        'title',
-        'employmentType',
-        'location',
-        'arrangement',
-        'dates',
-        'summary',
-        'note',
-        'printSummary',
-        'printNote',
-      ],
-      ['employmentType', 'note', 'printNote'],
+      ['title', 'employmentType', 'location', 'arrangement', 'dates', 'summary', 'note'],
+      ['employmentType', 'note'],
     );
     strings(`${path}.highlights`);
-    strings(`${path}.printHighlights`);
   });
   text('resume.education.title');
   list('resume.education.items', 1).forEach((_, index) =>
@@ -271,31 +261,29 @@ export async function validateContent(content, { publicDirectory = PUBLIC } = {}
     ),
   );
 
-  fields('print', [
-    'actionsLabel',
-    'backLabel',
-    'printLabel',
-    'role',
-    'summary',
-    'detailsHeading',
-    'contactTitle',
-    'contactTemplate',
-    'footerTemplate',
+  fields('print', ['actionsLabel', 'backLabel', 'printLabel']);
+  heading('print.heading');
+  fields('print.document', ['url', 'title', 'description', 'fallbackText', 'linkLabel']);
+  fields('print.viewer', [
+    'loadingLabel',
+    'loadingDescription',
+    'errorTitle',
+    'errorDescription',
+    'retryLabel',
+    'zoomInLabel',
+    'zoomOutLabel',
+    'resetZoomLabel',
+    'zoomLabel',
+    'pageLabel',
+    'renderingLabel',
   ]);
-  text('print.skills.title');
-  list('print.skills.items', 1).forEach((_, index) => {
-    text(`print.skills.items.${index}.label`);
-    strings(`print.skills.items.${index}.items`, 1);
-  });
-  text('print.independentWork.title');
-  list('print.independentWork.items').forEach((_, index) => {
-    fields(
-      `print.independentWork.items.${index}`,
-      ['title', 'url', 'description', 'meta'],
-      ['url', 'meta'],
+  try {
+    driveFileLinks(get('print.document.url'));
+  } catch {
+    issues.push(
+      'print.document.url must be a Google Drive file link: https://drive.google.com/file/d/FILE_ID/view',
     );
-    https(`print.independentWork.items.${index}.url`, true);
-  });
+  }
 
   fields('caseStudies.shared', [
     'authorLabel',
