@@ -2,9 +2,11 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { ROOT, launchBrowser, serve } from './build-utils.mjs';
+import { chromium } from '@playwright/test';
 
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const targets = {
   social: { filename: 'social-card.png', width: 1200, height: 630 },
   linkedin: { filename: 'linkedin-banner.png', width: 3168, height: 792 },
@@ -65,27 +67,32 @@ function buildSite(signal) {
 // Capture the actual CSS illustration from a fresh build. Text stays in the renderer.
 async function refreshArtwork(signal) {
   signal.throwIfAborted();
-  const server = await serve(resolve(ROOT, 'out'), { built: true });
+  const [html, css] = await Promise.all([
+    readFile(resolve(ROOT, 'out/index.html'), 'utf8'),
+    readFile(resolve(ROOT, 'src/components/home/ProductLayers.css'), 'utf8'),
+  ]);
+  signal.throwIfAborted();
   let browser;
   const stop = () => void browser?.close().catch(() => {});
   signal.addEventListener('abort', stop, { once: true });
   try {
-    browser = await launchBrowser();
-    signal.throwIfAborted();
-    const page = await browser.newPage({
-      viewport: { width: 1440, height: 1000 },
-      reducedMotion: 'reduce',
+    browser = await chromium.launch({
+      headless: true,
+      channel: process.env.PLAYWRIGHT_CHANNEL || undefined,
     });
-    await page.goto(server.origin, { waitUntil: 'networkidle' });
-    const markup = await page
-      .locator('.studio-experience')
-      .evaluate((element) => element.outerHTML);
-    const css = await readFile(resolve(ROOT, 'src/components/home/ProductLayers.css'), 'utf8');
+    signal.throwIfAborted();
     const artwork = await browser.newPage({
       viewport: { width: 1200, height: 630 },
       deviceScaleFactor: 2,
       reducedMotion: 'reduce',
     });
+    // Read the exported illustration without executing the app or serving its assets.
+    const markup = await artwork.evaluate((source) => {
+      const document = new DOMParser().parseFromString(source, 'text/html');
+      const illustration = document.querySelector('.studio-experience');
+      if (!illustration) throw new Error('The built homepage is missing the product illustration.');
+      return illustration.outerHTML;
+    }, html);
     await artwork.setContent(`<!doctype html><html><head><meta charset="utf-8"><style>
       ${css}
       body { margin: 0; width: 560px; background: transparent; }
@@ -105,11 +112,7 @@ async function refreshArtwork(signal) {
     return true;
   } finally {
     signal.removeEventListener('abort', stop);
-    try {
-      await browser?.close();
-    } finally {
-      await server.close();
-    }
+    await browser?.close();
   }
 }
 
