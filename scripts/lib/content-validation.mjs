@@ -1,11 +1,11 @@
 import { stat } from 'node:fs/promises';
 import { resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { routes } from '../src/lib/routes.ts';
-import { driveFileLinks } from '../src/lib/drive-file.ts';
-import { isSymbolName, symbolPaths } from '../src/lib/symbols.ts';
+import { routes } from '../../src/lib/routes.ts';
+import { driveFileLinks } from '../../src/lib/drive-file.ts';
+import { isSymbolName, symbolPaths } from '../../src/lib/symbols.ts';
 
-const PUBLIC = fileURLToPath(new URL('../public/', import.meta.url));
+const PUBLIC = fileURLToPath(new URL('../../public/', import.meta.url));
 const SECTIONS = ['work', 'approach', 'contact'];
 
 /** Validate editable content without importing React or changing the source JSON. */

@@ -1,4 +1,4 @@
-import { handleResumePdf } from '../src/server/resume-pdf.ts';
+import { handleResumePdf } from '../../src/server/resume-pdf.ts';
 
 /** Adapt the same Fetch handler used in production to Node's local HTTP server. */
 export async function respondWithResumePdf(request, response) {

@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
-import { respondWithResumePdf } from './resume-api.mjs';
+import { respondWithResumePdf } from './lib/resume-api.mjs';
 
 const require = createRequire(import.meta.url);
 const api = createServer(respondWithResumePdf);

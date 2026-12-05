@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { validateContent } from './content-validation.mjs';
+import { validateContent } from './lib/content-validation.mjs';
 
 try {
   const content = JSON.parse(
