@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
 import test from 'node:test';
-import { publicAssetPath } from '../../scripts/build-utils.mjs';
+import { publicAssetPath } from '../support/assets.mjs';
 
 test('relative and root-relative asset URLs resolve to the same public file', () => {
   const root = resolve('public');

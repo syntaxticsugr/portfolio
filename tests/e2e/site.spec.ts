@@ -147,6 +147,14 @@ test('product layers and process stages have independent keyboard controls', asy
 });
 
 test('homepage project links open authored overviews directly', async ({ page }) => {
+  const failures: string[] = [];
+  page.on('pageerror', (error) => failures.push(error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error') failures.push(message.text());
+  });
+  page.on('response', (response) => {
+    if (response.status() >= 400) failures.push(`${response.status()} ${response.url()}`);
+  });
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/');
   await ready(page);
@@ -254,6 +262,7 @@ test('homepage project links open authored overviews directly', async ({ page })
     await expect(page).toHaveURL(/\/#work$/);
     await expectDividerAtHeader(page, 'work');
   }
+  expect(failures).toEqual([]);
 });
 
 test('résumé uses shared content and opens its live PDF with an external print link', async ({
