@@ -196,7 +196,7 @@ export async function validateContent(content, { publicDirectory = PUBLIC } = {}
   const projects = uniqueRecords('home.work.projects', 1, true);
   projects.forEach((item, index) => {
     const path = `home.work.projects.${index}`;
-    fields(path, ['appearance', 'category', 'symbol', 'sticker', 'summary', 'scopeNote']);
+    fields(path, ['appearance', 'category', 'symbol', 'sticker', 'summary']);
     symbol(`${path}.symbol`);
     if (item?.role !== undefined) text(`${path}.role`);
     const experience = content?.resume?.experience?.items;

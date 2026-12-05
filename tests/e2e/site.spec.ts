@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import content from '../../src/content/site.json' with { type: 'json' };
 import { resumeDocument, stubDrivePreview } from './drive-preview';
 import { resumePdfFixture } from '../fixtures/resume-pdf.mjs';
@@ -45,6 +45,23 @@ async function expectDividerAtHeader(page: Page, section: string) {
       }, section),
     )
     .toBeLessThanOrEqual(1);
+}
+
+async function expectTimelineContent(
+  timeline: Locator,
+  stages: readonly { label: string; dates: string; current: boolean }[],
+) {
+  await expect(timeline).toBeVisible();
+  await expect(timeline).toHaveAttribute('aria-label', content.resume.experience.timelineLabel);
+  await expect(timeline.locator('.experience-stage-label')).toHaveText(
+    stages.map((stage) => stage.label),
+  );
+  await expect(timeline.locator('.experience-stage-dates')).toHaveText(
+    stages.map((stage) => stage.dates),
+  );
+  await expect(timeline.locator('[data-current] .experience-stage-label')).toHaveText(
+    stages.filter((stage) => stage.current).map((stage) => stage.label),
+  );
 }
 
 test('navigation lands each divider immediately below the header', async ({ page }) => {
@@ -129,22 +146,114 @@ test('product layers and process stages have independent keyboard controls', asy
   await expect(page.locator('.studio-motion')).toBeDisabled();
 });
 
-test('project details lead to authored build notes', async ({ page }) => {
+test('homepage project links open authored overviews directly', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/');
   await ready(page);
-  const project = page.locator('.work-project').first();
-  await project.locator('summary').click();
-  await expect(project.locator('.work-details')).toHaveAttribute('open', '');
-  await project.getByRole('link', { name: content.home.work.projects[0].caseStudyLabel }).click();
-  await expect(page).toHaveURL(/\/work\/vediq$/);
-  await expectMetadata(page, 'vediq');
-  await expect(page.locator('.case-byline')).toContainText(content.shared.identity.name);
-  await expect(
-    page.getByRole('heading', { name: content.caseStudies.shared.contributionsHeading }),
-  ).toBeVisible();
-  await page.getByRole('link', { name: content.caseStudies.shared.backLabel }).click();
-  await expect(page).toHaveURL(/\/#work$/);
-  await expectDividerAtHeader(page, 'work');
+  for (const key of ['vediq', 'heytheo'] as const) {
+    await expect(page.locator('#work details, #work summary')).toHaveCount(0);
+    const project = content.home.work.projects.find((item) => item.caseStudy === key)!;
+    const overview = page.getByRole('link', {
+      name: `${project.caseStudyLabel} — ${content.companies[key].name}`,
+      exact: true,
+    });
+    await expect(overview).toHaveAttribute('href', content.seo.pages[key].path);
+    if (key === 'vediq') {
+      await overview.focus();
+      await expect(overview).toBeFocused();
+      await page.keyboard.press('Enter');
+    } else {
+      await overview.click();
+    }
+    await expect(page).toHaveURL(new RegExp(`/work/${key}$`));
+    await expectMetadata(page, key);
+    const previewFooter = page.locator('.case-preview-footer');
+    const previewLabel = previewFooter.locator('.case-preview-label');
+    await expect(previewLabel).toHaveText(project.preview.caption);
+    const publicLink = previewFooter.getByRole('link', {
+      name: content.caseStudies.shared.publicLinkLabel,
+    });
+    await expect(publicLink).toHaveAttribute('href', content.companies[key].url);
+    await expect(publicLink).toHaveAttribute('target', '_blank');
+    await expect(publicLink).toBeVisible();
+    const footerBounds = await previewFooter.boundingBox();
+    const labelBounds = await previewLabel.boundingBox();
+    const publicLinkBounds = await publicLink.boundingBox();
+    expect(Math.abs(labelBounds!.x - footerBounds!.x)).toBeLessThanOrEqual(1);
+    expect(publicLinkBounds!.x).toBeGreaterThan(labelBounds!.x + labelBounds!.width);
+    expect(
+      Math.abs(
+        publicLinkBounds!.x + publicLinkBounds!.width - footerBounds!.x - footerBounds!.width,
+      ),
+    ).toBeLessThanOrEqual(1);
+    expect(
+      Math.abs(
+        labelBounds!.y +
+          labelBounds!.height / 2 -
+          publicLinkBounds!.y -
+          publicLinkBounds!.height / 2,
+      ),
+    ).toBeLessThanOrEqual(1);
+    const previewPadding = await page.locator('.case-preview').evaluate((card) => {
+      const style = getComputedStyle(card);
+      return [style.paddingTop, style.paddingRight, style.paddingBottom, style.paddingLeft];
+    });
+    expect(new Set(previewPadding).size).toBe(1);
+    expect(parseFloat(previewPadding[0])).toBeGreaterThan(0);
+    const sidebar = page.locator('.case-role');
+    const roleHeading = sidebar.getByRole('heading', {
+      name: content.caseStudies.shared.roleLabel,
+    });
+    await expect(roleHeading).toBeVisible();
+    const experience = content.resume.experience.items.find((item) => item.company === key)!;
+    const timeline = sidebar.locator('.case-timeline');
+    await expectTimelineContent(timeline, experience.timeline);
+    const stageBounds = await timeline.locator('.experience-stage').evaluateAll((stages) =>
+      stages.map((stage) => {
+        const { left, top, bottom } = stage.getBoundingClientRect();
+        return { left, top, bottom };
+      }),
+    );
+    for (let index = 1; index < stageBounds.length; index += 1) {
+      expect(Math.abs(stageBounds[index].left - stageBounds[index - 1].left)).toBeLessThanOrEqual(
+        1,
+      );
+      expect(stageBounds[index].top).toBeGreaterThan(stageBounds[index - 1].top);
+      // Browsers can round adjacent fractional bounds differently by a subpixel.
+      expect(stageBounds[index].top).toBeGreaterThanOrEqual(stageBounds[index - 1].bottom - 1);
+    }
+    await expect(page.locator('.case-byline')).toContainText(content.shared.identity.name);
+    await expect(
+      page.getByRole('heading', { name: content.caseStudies.shared.contributionsHeading }),
+    ).toBeVisible();
+    await expect(page.locator('.case-contribution h3')).toHaveText(
+      project.details.map((part) => part.heading),
+    );
+    await expect(page.locator('.case-contribution li')).toHaveText(
+      project.details.flatMap((part) => part.items),
+    );
+    await page.getByRole('link', { name: content.caseStudies.shared.backLabel }).click();
+    await expect(page).toHaveURL(/\/#work$/);
+    await expectDividerAtHeader(page, 'work');
+
+    const preview = page.getByRole('link', { name: project.preview.linkLabel, exact: true });
+    await expect(preview).toHaveAttribute('href', content.seo.pages[key].path);
+    await expect.poll(() => preview.getAttribute('target')).toBeNull();
+    const openPages = page.context().pages().length;
+    if (key === 'vediq') {
+      await preview.focus();
+      await expect(preview).toBeFocused();
+      await page.keyboard.press('Enter');
+    } else {
+      // The outer card's padding must navigate too, not only the preview image.
+      await preview.click({ position: { x: 16, y: 16 } });
+    }
+    await expect(page).toHaveURL(new RegExp(`/work/${key}$`));
+    expect(page.context().pages()).toHaveLength(openPages);
+    await page.getByRole('link', { name: content.caseStudies.shared.backLabel }).click();
+    await expect(page).toHaveURL(/\/#work$/);
+    await expectDividerAtHeader(page, 'work');
+  }
 });
 
 test('résumé uses shared content and opens its live PDF with an external print link', async ({
@@ -159,9 +268,12 @@ test('résumé uses shared content and opens its live PDF with an external print
     content.resume.profile.toolkit.items,
   );
   await expect(page.locator('.toolkit-title')).toHaveText(content.resume.profile.toolkit.title);
-  const theo = page.locator('[data-experience-id="heytheo"]');
-  await theo.locator('summary').click();
-  await expect(theo.locator('.experience-body')).toBeVisible();
+  for (const experience of content.resume.experience.items) {
+    const item = page.locator(`[data-experience-id="${experience.id}"]`);
+    if ((await item.getAttribute('open')) === null) await item.locator('summary').click();
+    await expect(item.locator('.experience-body')).toBeVisible();
+    await expectTimelineContent(item.locator('.experience-timeline'), experience.timeline);
+  }
   await expect(page.locator('.education-result')).toHaveText(
     content.resume.education.items.map((item) => item.result),
   );

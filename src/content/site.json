@@ -170,7 +170,7 @@
             "alt": "Public Vediq website showing its clinical AI and value-based care product",
             "width": 1360,
             "height": 920,
-            "linkLabel": "Visit the Vediq website",
+            "linkLabel": "Open the Vediq project overview",
             "caption": "Public website preview"
           },
           "sticker": "Built around\nthe clinician.",
@@ -195,7 +195,6 @@
               "items": ["Run cloud infrastructure, deployments and releases across the platform."]
             }
           ],
-          "scopeNote": "The preview shows the public website.",
           "caseStudy": "vediq",
           "caseStudyLabel": "Project overview"
         },
@@ -210,7 +209,7 @@
             "alt": "Public HeyTheo website showing its stock research, alerts and backtesting product",
             "width": 1360,
             "height": 920,
-            "linkLabel": "Visit the HeyTheo website",
+            "linkLabel": "Open the HeyTheo project overview",
             "caption": "Public website preview"
           },
           "sticker": "From an\nempty repo.",
@@ -238,7 +237,6 @@
               ]
             }
           ],
-          "scopeNote": "The preview shows the public website.",
           "caseStudy": "heytheo",
           "caseStudyLabel": "Project overview"
         }

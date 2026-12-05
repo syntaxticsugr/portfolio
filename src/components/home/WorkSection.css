@@ -1,4 +1,4 @@
-/* Selected work owns its layout, media cards, labels and native disclosures. */
+/* Selected work owns its layout, media cards, labels and project links. */
 .work-section {
   border-top: 1px solid var(--line);
   padding-top: var(--section-space);
@@ -17,6 +17,7 @@
 }
 .work-visual {
   --preview-mat: var(--surface-raised);
+  display: block;
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -72,10 +73,6 @@
 }
 .work-theo .work-preview {
   transform: rotate(5deg) translateX(8px);
-}
-.work-preview:focus-visible {
-  outline-color: var(--coral);
-  outline-offset: 4px;
 }
 .work-caption {
   position: absolute;
@@ -151,18 +148,12 @@
   color: #d4d4d2;
   white-space: nowrap;
 }
-.work-details {
-  margin-top: 17px;
-}
-.work-details summary {
+.work-description {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 20px;
-  padding: 0;
-  list-style: none;
-  min-height: var(--control-height-utility);
-  cursor: pointer;
+  margin-top: 17px;
   color: var(--muted);
   font-size: 1rem;
   line-height: var(--line-body);
@@ -172,85 +163,42 @@
   flex: 1;
   min-width: 0;
 }
-.work-details summary::-webkit-details-marker {
-  display: none;
+.work-overview-link {
+  display: grid;
+  place-items: center;
+  flex: 0 0 var(--control-height-utility);
+  width: var(--control-height-utility);
+  height: var(--control-height-utility);
+  margin: -8px -8px 0 0;
+  border-radius: 50%;
 }
-.work-details summary:hover {
-  color: var(--white);
-}
-.work-expand-icon {
+.work-overview-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid #4b4d51;
+  border-radius: 50%;
+  font: 400 20px/1 var(--font);
   transition:
-    transform 0.2s,
     color 0.2s,
     border-color 0.2s;
 }
-.work-details[open] .work-expand-icon {
-  transform: rotate(45deg);
-}
-.work-details summary:hover .work-expand-icon,
-.work-details[open] .work-expand-icon {
+.work-overview-link:hover .work-overview-icon,
+.work-overview-link:focus-visible .work-overview-icon {
   color: var(--coral);
   border-color: var(--coral);
 }
-.work-details-body {
-  max-width: 58ch;
-  padding: 20px 0 0;
-}
-.work-details-body h4 {
-  font-size: 1rem;
-  font-weight: var(--heading-weight);
-  line-height: 1.6;
-  margin-top: 16px;
-}
-.work-details-body h4:first-child {
-  margin-top: 0;
-}
-.work-details-body ul {
-  padding-left: 20px;
-  margin: 8px 0 0;
-  color: var(--muted);
-  font-size: 1rem;
-  line-height: var(--line-body);
-}
-.work-details-body li + li {
-  margin-top: 8px;
-}
-.work-details-body li::marker {
-  color: var(--coral);
-}
-.work-details-body .work-scope-note {
-  color: var(--muted);
-  font-size: 13px;
-  line-height: var(--line-body);
-  margin-top: 22px;
-}
-.work-notes-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--control-height-utility);
-  margin-top: 12px;
-  font-size: var(--text-meta);
-  font-weight: var(--heading-weight);
-  text-decoration: underline;
-  text-underline-offset: 5px;
-  text-decoration-color: #73767c;
-}
-.work-notes-link:hover {
-  text-decoration-color: var(--coral);
-}
-.work-visual:focus-within {
+.work-visual:focus-visible {
   outline: var(--focus-width) solid var(--focus-color);
   outline-offset: var(--focus-offset);
 }
-.work-preview:focus-visible {
-  outline: none;
-}
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .work-preview:hover {
+  .work-visual:hover .work-preview {
     transform: rotate(-2deg) translateX(-8px) translateY(-4px);
   }
-  .work-theo .work-preview:hover {
+  .work-theo .work-visual:hover .work-preview {
     transform: rotate(2deg) translateX(8px) translateY(-4px);
   }
 }
@@ -316,7 +264,7 @@
     bottom: 40px;
     padding: 15px 18px;
   }
-  .work-details {
+  .work-description {
     margin-top: 15px;
   }
 }
@@ -394,11 +342,12 @@
   .work-visual {
     display: none;
   }
-  .work-details summary,
-  .work-role,
-  .work-details-body ul,
-  .work-details-body .work-scope-note {
+  .work-description,
+  .work-role {
     color: #333;
+  }
+  .work-overview-link {
+    display: none;
   }
   .work-section {
     padding-block: 20px;

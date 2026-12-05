@@ -42,7 +42,6 @@ export interface Project {
   role?: string;
   summary: string;
   details: { heading: string; items: string[] }[];
-  scopeNote: string;
   caseStudy?: string;
   caseStudyLabel?: string;
 }

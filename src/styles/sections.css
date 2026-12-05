@@ -407,7 +407,6 @@
 }
 
 /* Native disclosure summaries share a persistent expanded-state icon. */
-.work-expand-icon,
 .expand-icon {
   display: grid;
   place-items: center;

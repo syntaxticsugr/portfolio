@@ -280,17 +280,26 @@ try {
       `${page.key}: correct follow directive`,
     );
     if (page.key === 'home') {
-      const disclosure = tab.locator('.work-details').first();
-      await disclosure.locator('summary').click();
-      assert(
-        (await disclosure.getAttribute('open')) !== null,
-        'Native project disclosure must work without JS',
-      );
-      assert(await disclosure.locator('.work-details-body').isVisible());
+      const projects = content.home.work.projects.filter((project) => project.caseStudy);
+      const links = tab.locator('.work-overview-link');
+      assert.equal(await links.count(), projects.length);
       assert.equal(
-        await tab.locator('.work-details-body a[href^="/work/"]').count(),
-        content.home.work.projects.filter((project) => project.caseStudy).length,
+        await tab.locator('#work details, #work summary').count(),
+        0,
+        'Homepage work cards must link to overviews without inline disclosures',
       );
+      for (const [index, project] of projects.entries()) {
+        assert(await links.nth(index).isVisible(), 'Project overview link must work without JS');
+        assert.equal(
+          await links.nth(index).getAttribute('href'),
+          content.seo.pages[project.caseStudy].path,
+        );
+      }
+      if (projects.length) {
+        await links.first().click();
+        await tab.waitForURL(`${server.origin}${content.seo.pages[projects[0].caseStudy].path}`);
+        assert(await tab.locator('.case-contribution').first().isVisible());
+      }
     }
     if (page.key === 'resume') {
       assert(state.text.includes(content.resume.profile.toolkit.title));
