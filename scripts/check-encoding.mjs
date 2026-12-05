@@ -10,6 +10,7 @@ const extensions = new Set([
   '.mjs',
   '.cjs',
   '.json',
+  '.jsonc',
   '.css',
   '.svg',
   '.html',

@@ -18,6 +18,7 @@ export default defineConfig([
   globalIgnores([
     '.build/**',
     '.next/**',
+    '.wrangler/**',
     'next-env.d.ts',
     'node_modules/**',
     'out/**',

@@ -26,7 +26,7 @@ export default defineConfig({
     { name: 'webkit', use: { browserName: 'webkit' } },
   ],
   webServer: {
-    command: 'node scripts/preview.mjs --port 4174',
+    command: 'npm run preview',
     url: baseURL,
     reuseExistingServer: false,
     timeout: 60_000,

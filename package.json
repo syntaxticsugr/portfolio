@@ -10,9 +10,9 @@
     "prebuild": "npm run prepare:pdf",
     "build": "npm run check:encoding && npm run check:content && npm run lint && next build",
     "build:production": "npm run build",
-    "preview": "node scripts/preview.mjs",
-    "deploy": "node scripts/deploy.mjs",
-    "deploy:check": "node scripts/deploy.mjs --dry-run",
+    "preview": "wrangler dev --local --ip 127.0.0.1 --port 4174",
+    "deploy": "wrangler deploy",
+    "deploy:check": "wrangler deploy --dry-run --outdir .build/worker-dry-run",
     "typecheck": "next typegen && tsc --noEmit",
     "check:content": "node scripts/check-content.mjs",
     "check:build": "node scripts/verify-build.mjs",
@@ -46,7 +46,8 @@
     "eslint-config-prettier": "10.1.9",
     "prettier": "3.10.2",
     "typescript": "npm:@typescript/typescript6@6.0.2",
-    "typescript-native": "npm:typescript@7.0.2"
+    "typescript-native": "npm:typescript@7.0.2",
+    "wrangler": "4.171.0"
   },
   "engines": {
     "node": "24.x"
