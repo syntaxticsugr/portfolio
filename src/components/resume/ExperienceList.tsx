@@ -27,6 +27,18 @@ export function ExperienceList() {
             </span>
           </summary>
           <div className="experience-body">
+            <ol className="experience-timeline" aria-label={experience.timelineLabel} role="list">
+              {item.timeline.map((stage, stageIndex) => (
+                <li
+                  className="experience-stage"
+                  data-current={stage.current || undefined}
+                  key={`${stage.label}-${stageIndex}`}
+                >
+                  <strong className="experience-stage-label">{stage.label}</strong>
+                  <span className="experience-stage-dates">{stage.dates}</span>
+                </li>
+              ))}
+            </ol>
             <p>
               <Lines text={item.summary} />
             </p>

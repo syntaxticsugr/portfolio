@@ -5,6 +5,9 @@
     color: var(--white);
     color-scheme: dark;
     --disclosure-color: var(--white);
+    --timeline-bg: var(--bg);
+    --timeline-line: var(--line);
+    --timeline-title: var(--white);
   }
 
   .resume-page .resume-section .eyebrow,
@@ -39,5 +42,32 @@
   .resume-page .resume-heading .button-dark:hover {
     background: var(--accent-hover);
     color: var(--accent-ink);
+  }
+}
+
+@container experience-history (max-width: 520px) {
+  .experience-timeline {
+    flex-direction: column;
+  }
+
+  .experience-stage {
+    padding: 0 0 24px 26px;
+  }
+
+  .experience-stage:last-child {
+    padding-bottom: 0;
+  }
+
+  .experience-stage::before {
+    top: 7px;
+  }
+
+  .experience-stage:not(:last-child)::after {
+    top: 17px;
+    bottom: -7px;
+    left: 4px;
+    right: auto;
+    width: 1px;
+    height: auto;
   }
 }

@@ -1,4 +1,5 @@
 import { site } from '../../content';
+import { safeUrl } from '../../lib/urls';
 import { Lines, Star } from '../ui';
 
 export function ProfileCard() {
@@ -34,6 +35,16 @@ export function ProfileCard() {
             {profile.toolkit.items.map((tool, index) => (
               <span key={`${tool}-${index}`}>{tool}</span>
             ))}
+            <a
+              className="toolkit-more"
+              href={safeUrl(profile.toolkit.more.url)}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={profile.toolkit.more.ariaLabel}
+            >
+              {profile.toolkit.more.label}
+              <span aria-hidden="true">↗</span>
+            </a>
           </div>
         </div>
       </aside>

@@ -242,7 +242,10 @@ export async function validateContent(content, { publicDirectory = PUBLIC } = {}
   fields('resume.profile.note', ['text', 'emphasis']);
   text('resume.profile.toolkit.title');
   strings('resume.profile.toolkit.items');
+  fields('resume.profile.toolkit.more', ['label', 'ariaLabel', 'url']);
+  https('resume.profile.toolkit.more.url');
   text('resume.experience.title');
+  text('resume.experience.timelineLabel');
   uniqueRecords('resume.experience.items', 1).forEach((_, index) => {
     const path = `resume.experience.items.${index}`;
     fields(
@@ -251,6 +254,15 @@ export async function validateContent(content, { publicDirectory = PUBLIC } = {}
       ['employmentType', 'note'],
     );
     strings(`${path}.highlights`);
+    const timeline = list(`${path}.timeline`, 1);
+    timeline.forEach((stage, stageIndex) => {
+      const stagePath = `${path}.timeline.${stageIndex}`;
+      fields(stagePath, ['label', 'dates']);
+      if (typeof stage?.current !== 'boolean')
+        issues.push(`${stagePath}.current must be true or false.`);
+      if (stage?.current === true && stageIndex !== timeline.length - 1)
+        issues.push(`${stagePath}.current can only be true for the final stage.`);
+    });
   });
   text('resume.education.title');
   list('resume.education.items', 1).forEach((_, index) =>

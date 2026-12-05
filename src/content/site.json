@@ -341,15 +341,21 @@
           "Docker",
           "AWS",
           "GCP"
-        ]
+        ],
+        "more": {
+          "label": "More",
+          "ariaLabel": "More on GitHub (opens in a new tab)",
+          "url": "https://github.com/syntaxticsugr"
+        }
       },
       "note": {
-        "text": "A product is more than its first release.",
-        "emphasis": "I care about what happens after it reaches people."
+        "text": "Small teams. Real responsibility.",
+        "emphasis": "An engineer you can hand the problem to."
       }
     },
     "experience": {
       "title": "Experience",
+      "timelineLabel": "Employment timeline",
       "items": [
         {
           "id": "vediq",
@@ -359,6 +365,13 @@
           "location": "United States",
           "arrangement": "Remote",
           "dates": "Aug 2026–present",
+          "timeline": [
+            {
+              "label": "Part-time",
+              "dates": "Aug 2026–present",
+              "current": true
+            }
+          ],
           "summary": "Engineering across a clinical AI and population-health platform: clinician tools, AI workflows, health-record integrations and cloud infrastructure.",
           "highlights": [
             "Ambient encounter workflows and clinician-reviewed updates.",
@@ -375,29 +388,58 @@
           "location": "United States",
           "arrangement": "Remote",
           "dates": "Mar 2025–present",
+          "timeline": [
+            {
+              "label": "Internship",
+              "dates": "Mar–May 2025",
+              "current": false
+            },
+            {
+              "label": "Full-time",
+              "dates": "Jun 2025–Jul 2026",
+              "current": false
+            },
+            {
+              "label": "Part-time",
+              "dates": "Aug 2026–present",
+              "current": true
+            }
+          ],
           "summary": "Started as the sole engineer, building from an empty repository across the app, backend, infrastructure and releases.",
           "highlights": [
             "Flutter mobile/web app and multi-service Python backend.",
             "AI agent tools, financial data pipelines, alerts and strategy backtesting.",
             "Cloud deployments and releases across the App Store, Google Play and web."
           ],
-          "note": "Internship: Mar–May 2025 · Full-time: Jun 2025–Jul 2026 · Part-time: Aug 2026–present."
+          "note": ""
         },
         {
           "id": "muzee",
           "company": "muzee",
           "title": "Founding Engineer",
-          "employmentType": "",
+          "employmentType": "Internship",
           "location": "United States",
           "arrangement": "Remote",
-          "dates": "Nov 2024–Apr 2025",
+          "dates": "Nov 2024–Mar 2025",
+          "timeline": [
+            {
+              "label": "AI Intern",
+              "dates": "Nov 2024–Jan 2025",
+              "current": false
+            },
+            {
+              "label": "Full Stack Intern",
+              "dates": "Feb–Mar 2025",
+              "current": false
+            }
+          ],
           "summary": "Joined an AI video-editing product on the machine-learning side and expanded into full-stack development.",
           "highlights": [
             "AI-generated foley and background music for silent video.",
             "Model serving with Vertex AI, Docker and TorchServe.",
             "React/Tailwind interfaces, FastAPI services and cloud deployment."
           ],
-          "note": "Earlier roles: AI Intern, Nov 2024–Jan 2025; Full Stack Intern, Feb–Mar 2025."
+          "note": ""
         }
       ]
     },
