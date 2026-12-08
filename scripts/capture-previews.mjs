@@ -1,5 +1,5 @@
 import { readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
-import { dirname, resolve } from 'node:path';
+import { dirname, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 
@@ -14,6 +14,7 @@ const NAVIGATION_TIMEOUT = 30_000;
 const SETTLE_TIMEOUT = 10_000;
 const SETTLE_DELAY = 1_500;
 const MIN_BYTES = 20_000;
+const PUBLIC_ASSETS = resolve(ROOT, 'public/assets');
 
 const content = JSON.parse(await readFile(resolve(ROOT, 'src/content/site.json'), 'utf8'));
 const targets = content.home.work.projects
@@ -36,7 +37,16 @@ async function exists(path) {
   );
 }
 
+// This runs before content validation in the build, so check its own inputs.
+function previewPath(image) {
+  const filename = resolve(PUBLIC_ASSETS, relative('assets', image));
+  if (!/^assets\/[\w-]+\.png$/.test(image) || !filename.startsWith(`${PUBLIC_ASSETS}${sep}`))
+    throw new Error(`preview image must be a PNG directly under assets/: ${image}`);
+  return filename;
+}
+
 async function capture(browser, { url, preview }) {
+  if (new URL(url).protocol !== 'https:') throw new Error(`refusing non-HTTPS URL ${url}`);
   const { width, height } = preview;
   const context = await browser.newContext({
     viewport: { width, height },
@@ -74,7 +84,7 @@ async function main() {
   const missing = [];
   try {
     for (const target of targets) {
-      const filename = resolve(ROOT, 'public', target.preview.image);
+      const filename = previewPath(target.preview.image);
       try {
         const bytes = await capture(browser, target);
         const previous = await readFile(filename).catch(() => undefined);
