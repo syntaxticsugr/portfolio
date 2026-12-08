@@ -19,6 +19,7 @@
     "test": "npm run build && playwright test",
     "build:preview": "SITE_PREVIEW=true npm run build",
     "generate:images": "node scripts/generate-images.mjs",
+    "generate:icons": "node scripts/generate-icons.mjs",
     "lint": "eslint . --max-warnings=0",
     "test:export:preview": "SITE_PREVIEW=true playwright test tests/e2e/export.spec.ts --project=chromium",
     "test:e2e": "playwright test",

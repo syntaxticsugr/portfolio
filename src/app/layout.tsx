@@ -8,7 +8,6 @@ import '../styles/index.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL(origin),
-  icons: { icon: { url: '/assets/favicon.svg', type: 'image/svg+xml' } },
 };
 
 export const viewport: Viewport = { themeColor: '#101112' };
