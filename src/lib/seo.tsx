@@ -27,6 +27,7 @@ const socialImage = {
 };
 const personId = `${origin}/#person`;
 const websiteId = `${origin}/#website`;
+const organizationId = (company: string) => `${origin}/#org-${company}`;
 
 function pageCopy(key: PageKey) {
   return key === 'vediq' || key === 'heytheo' ? site.caseStudies[key] : site[key];
@@ -43,6 +44,21 @@ function caseStudyImage(key: PageKey) {
     alt: project.preview.alt,
     type: imageType(project.preview.image),
   };
+}
+
+/** Employers marked current on the résumé, linked by stable organization IDs. */
+function currentEmployers() {
+  return site.resume.experience.items
+    .filter((item) => item.timeline.some((stage) => stage.current))
+    .map((item) => {
+      const company = site.companies[item.company as keyof typeof site.companies];
+      return {
+        '@type': 'Organization',
+        '@id': organizationId(item.company),
+        name: company.name,
+        ...(company.url ? { url: company.url } : {}),
+      };
+    });
 }
 
 export function pageMetadata(key: PageKey): Metadata {
@@ -99,6 +115,9 @@ export function StructuredData({ page }: { page: PageKey }) {
     about: { '@id': personId },
     ...(primaryImage ? { primaryImageOfPage: primaryImage } : {}),
     ...(['home', 'resume'].includes(page) ? { mainEntity: { '@id': personId } } : {}),
+    ...(page === 'vediq' || page === 'heytheo'
+      ? { breadcrumb: { '@id': `${canonical}#breadcrumb` } }
+      : {}),
   };
   const graph: object[] = [
     {
@@ -108,6 +127,12 @@ export function StructuredData({ page }: { page: PageKey }) {
       alternateName: identity.handle,
       url: `${origin}/`,
       jobTitle: site.seo.person.jobTitle,
+      hasOccupation: { '@type': 'Occupation', name: site.seo.person.jobTitle },
+      worksFor: currentEmployers(),
+      alumniOf: site.resume.education.items.map((item) => ({
+        '@type': 'EducationalOrganization',
+        name: item.institution,
+      })),
       email: `mailto:${identity.email}`,
       homeLocation: { '@type': 'Place', name: identity.location },
       // Only identity profiles belong in sameAs; chat links are contact routes.
@@ -130,17 +155,37 @@ export function StructuredData({ page }: { page: PageKey }) {
   ];
   if (page === 'vediq' || page === 'heytheo') {
     const study = site.caseStudies[page];
-    graph.push({
-      '@type': 'Article',
-      '@id': `${canonical}#article`,
-      url: canonical,
-      headline: `${study.heading.text} ${study.heading.accent}`.replace(/\s+/g, ' ').trim(),
-      description,
-      author: { '@id': personId },
-      mainEntityOfPage: { '@id': webpage['@id'] },
-      image: primaryImage,
-      inLanguage: site.seo.language,
-    });
+    const companyKey = site.home.work.projects.find((item) => item.id === study.project)!
+      .company as keyof typeof site.companies;
+    const company = site.companies[companyKey];
+    graph.push(
+      {
+        '@type': 'Article',
+        '@id': `${canonical}#article`,
+        url: canonical,
+        headline: `${study.heading.text} ${study.heading.accent}`.replace(/\s+/g, ' ').trim(),
+        description,
+        author: { '@id': personId },
+        publisher: { '@id': personId },
+        about: {
+          '@type': 'Organization',
+          '@id': organizationId(companyKey),
+          name: company.name,
+          ...(company.url ? { url: company.url } : {}),
+        },
+        mainEntityOfPage: { '@id': webpage['@id'] },
+        image: primaryImage,
+        inLanguage: site.seo.language,
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${canonical}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${origin}/` },
+          { '@type': 'ListItem', position: 2, name: company.name, item: canonical },
+        ],
+      },
+    );
   }
 
   // Escape '<' so editable JSON cannot terminate the structured-data script.
