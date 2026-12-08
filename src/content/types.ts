@@ -14,6 +14,8 @@ export interface SocialLink {
   handle: string;
   url: string;
   enabled?: boolean;
+  /** Identity profile for schema.org Person.sameAs; leave contact-only links unset. */
+  sameAs?: boolean;
 }
 
 export interface Company {

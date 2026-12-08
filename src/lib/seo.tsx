@@ -110,8 +110,11 @@ export function StructuredData({ page }: { page: PageKey }) {
       jobTitle: site.seo.person.jobTitle,
       email: `mailto:${identity.email}`,
       homeLocation: { '@type': 'Place', name: identity.location },
+      // Only identity profiles belong in sameAs; chat links are contact routes.
       sameAs: site.shared.socials
-        .filter((item) => item.enabled !== false && /^https:\/\//.test(item.url))
+        .filter(
+          (item) => item.enabled !== false && item.sameAs === true && /^https:\/\//.test(item.url),
+        )
         .map((item) => item.url),
       knowsAbout: site.resume.profile.toolkit.items,
     },

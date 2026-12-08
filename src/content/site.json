@@ -46,12 +46,14 @@
       {
         "label": "LinkedIn",
         "handle": "@syntaxticsugr",
-        "url": "https://www.linkedin.com/in/syntaxticsugr/"
+        "url": "https://www.linkedin.com/in/syntaxticsugr/",
+        "sameAs": true
       },
       {
         "label": "GitHub",
         "handle": "@syntaxticsugr",
-        "url": "https://github.com/syntaxticsugr"
+        "url": "https://github.com/syntaxticsugr",
+        "sameAs": true
       },
       {
         "label": "Telegram",

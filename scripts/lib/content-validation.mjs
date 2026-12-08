@@ -140,6 +140,8 @@ export async function validateContent(content, { publicDirectory = PUBLIC } = {}
     fields(path, ['label', 'handle', 'url'], ['url']);
     if (item?.enabled !== undefined && typeof item.enabled !== 'boolean')
       issues.push(`${path}.enabled must be true or false.`);
+    if (item?.sameAs !== undefined && typeof item.sameAs !== 'boolean')
+      issues.push(`${path}.sameAs must be true or false.`);
     if (item?.enabled === false) return;
     https(`${path}.url`);
   });
