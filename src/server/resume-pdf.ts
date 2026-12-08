@@ -98,6 +98,8 @@ export async function handleResumePdf(request: Request, options: FetchOptions = 
       ...NO_STORE_HEADERS,
       'X-Content-Type-Options': 'nosniff',
       'Cross-Origin-Resource-Policy': 'same-origin',
+      // The print page is noindex; keep its PDF out of search results too.
+      'X-Robots-Tag': 'noindex',
     });
     headers.set('Content-Length', String(bytes.byteLength));
     return new Response(request.method === 'HEAD' ? null : bytes, { headers });

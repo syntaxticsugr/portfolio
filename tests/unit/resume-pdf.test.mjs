@@ -26,6 +26,7 @@ test('the endpoint fetches only the configured public Drive file and serves vali
   assert.equal(response.headers.get('content-type'), 'application/pdf');
   assert.equal(response.headers.get('content-length'), String(pdf.byteLength));
   assert.equal(response.headers.get('cross-origin-resource-policy'), 'same-origin');
+  assert.equal(response.headers.get('x-robots-tag'), 'noindex');
   for (const header of ['cache-control', 'cdn-cache-control', 'cloudflare-cdn-cache-control'])
     assert.equal(response.headers.get(header), 'no-store');
   assert.equal(response.headers.get('etag'), null);
