@@ -7,11 +7,23 @@ import { routes, type PageKey } from './routes';
 export const isPreview = process.env.SITE_PREVIEW === 'true';
 export const origin = new URL(site.seo.origin).origin;
 const identity = { ...site.shared.identity, website: site.shared.identity.website.label };
+const imageTypes: Record<string, string> = {
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  webp: 'image/webp',
+};
+
+function imageType(path: string) {
+  return imageTypes[path.split('.').pop()?.toLowerCase() ?? ''];
+}
+
 const socialImage = {
   url: new URL(site.seo.socialImage.path, `${origin}/`).href,
   width: site.seo.socialImage.width,
   height: site.seo.socialImage.height,
   alt: site.seo.socialImage.alt,
+  type: imageType(site.seo.socialImage.path),
 };
 const personId = `${origin}/#person`;
 const websiteId = `${origin}/#website`;
@@ -29,6 +41,7 @@ function caseStudyImage(key: PageKey) {
     width: project.preview.width,
     height: project.preview.height,
     alt: project.preview.alt,
+    type: imageType(project.preview.image),
   };
 }
 
@@ -54,6 +67,7 @@ export function pageMetadata(key: PageKey): Metadata {
       url: canonical,
       type: key === 'vediq' || key === 'heytheo' ? 'article' : 'website',
       siteName: site.seo.siteName,
+      locale: site.seo.language.replace('-', '_'),
       images: [image],
     },
     twitter: { card: 'summary_large_image', title, description, images: [image] },
